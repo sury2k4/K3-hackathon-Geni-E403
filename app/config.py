@@ -20,9 +20,13 @@ class Settings:
     database_url: str
     timezone: ZoneInfo
     llm_model: str = "gpt-4o-mini"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
     llm_provider: str = "openai"
     scan_interval_hours: int = 2
-    qa_similarity_threshold: float = 0.24
+    qa_vector_min_similarity: float = 0.35
+    qa_rrf_k: int = 60
+    qa_candidate_limit: int = 20
     default_source_channel_id: int | None = None
     default_destination_channel_id: int | None = None
     default_qa_channel_id: int | None = None
@@ -50,9 +54,20 @@ def load_settings(validate: bool = True) -> Settings:
         database_url=os.getenv("DATABASE_URL", "").strip(),
         timezone=ZoneInfo(os.getenv("BOT_TIMEZONE", "Asia/Ho_Chi_Minh")),
         llm_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip(),
+        embedding_model=os.getenv(
+            "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"
+        ).strip(),
+        embedding_dimensions=int(os.getenv("OPENAI_EMBEDDING_DIMENSIONS", "1536")),
         llm_provider=os.getenv("LLM_PROVIDER", "openai").strip(),
         scan_interval_hours=int(os.getenv("SCAN_INTERVAL_HOURS", "2")),
-        qa_similarity_threshold=float(os.getenv("QA_SIMILARITY_THRESHOLD", "0.24")),
+        qa_vector_min_similarity=float(
+            os.getenv(
+                "QA_VECTOR_MIN_SIMILARITY",
+                os.getenv("QA_SIMILARITY_THRESHOLD", "0.35"),
+            )
+        ),
+        qa_rrf_k=int(os.getenv("QA_RRF_K", "60")),
+        qa_candidate_limit=int(os.getenv("QA_CANDIDATE_LIMIT", "20")),
         default_source_channel_id=optional_int("SOURCE_CHANNEL_ID"),
         default_destination_channel_id=optional_int("DESTINATION_CHANNEL_ID"),
         default_qa_channel_id=optional_int("QA_CHANNEL_ID"),

@@ -36,7 +36,11 @@ def build_bot() -> CopilotBot:
 
     provider = (
         OpenAIProvider(
-            settings.openai_api_key, settings.llm_model, settings.timezone
+            settings.openai_api_key,
+            settings.llm_model,
+            settings.timezone,
+            settings.embedding_model,
+            settings.embedding_dimensions,
         )
         if settings.llm_provider == "openai"
         else LocalProvider()
@@ -51,7 +55,11 @@ def build_bot() -> CopilotBot:
         ),
         deadline_service=deadline_service,
         qa_service=QaSearchService(
-            qa_repository, settings.qa_similarity_threshold
+            qa_repository,
+            provider,
+            vector_min_similarity=settings.qa_vector_min_similarity,
+            rrf_k=settings.qa_rrf_k,
+            candidate_limit=settings.qa_candidate_limit,
         ),
         task_service=TaskService(task_repository, provider),
         reminder_service=ReminderService(deadline_repository),

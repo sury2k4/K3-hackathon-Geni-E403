@@ -70,13 +70,18 @@ class DatabaseIntegrationTests(unittest.TestCase):
                     jump_url="https://discord/question",
                 ),
                 "cho mình hỏi nộp bài lab 2 ở đâu?",
+                ["nop", "bai", "lab"],
                 True,
+                [1.0] + [0.0] * 1535,
             )
             matches = qa.search(
                 guild_id,
                 forum_id,
-                "nộp bài lab 2 ở đâu?",
-                threshold=0.1,
+                ["nop", "bai", "lab"],
+                [1.0] + [0.0] * 1535,
+                vector_min_similarity=0.1,
+                rrf_k=60,
+                candidate_limit=20,
             )
             self.assertEqual(matches[0].jump_url, "https://discord/question")
 
@@ -143,3 +148,42 @@ class DatabaseIntegrationTests(unittest.TestCase):
             self.assertEqual(task_count, 1)
         finally:
             database.connection.close()
+
+    def test_qa_bulk_index_is_committed_for_other_connections(self):
+        database = Database(os.environ["TEST_DATABASE_URL"])
+        observer = Database(os.environ["TEST_DATABASE_URL"])
+        try:
+            database.migrate()
+            unique = uuid4().int % 1_000_000
+            message_id = 5_000_000 + unique
+            record = MessageRecord(
+                message_id=message_id,
+                guild_id=4_000_000 + unique,
+                channel_id=3_000_000 + unique,
+                author_id=2_000_000 + unique,
+                author_name="Minh",
+                content="Cách xem lại slide bài giảng?",
+                created_at=datetime.now(timezone.utc),
+                jump_url="https://discord/bulk-index",
+                is_question_hint=True,
+            )
+            indexed = QaRepository(database.connection).bulk_index(
+                [
+                    (
+                        record,
+                        "cách xem lại slide bài giảng?",
+                        ["cach", "xem", "slide", "bai", "giang"],
+                        True,
+                        [1.0] + [0.0] * 1535,
+                    )
+                ]
+            )
+            visible = observer.connection.execute(
+                "SELECT COUNT(*) AS count FROM message_index WHERE message_id=%s",
+                (message_id,),
+            ).fetchone()["count"]
+            self.assertEqual(indexed, 1)
+            self.assertEqual(visible, 1)
+        finally:
+            database.connection.close()
+            observer.connection.close()

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 import discord
@@ -78,13 +79,20 @@ class BriefingCog(commands.Cog):
             )
             return
         by_id = {record.message_id: record for record in records}
-        lines = ["📰 **Smart Catch-up**", briefing.digest]
+        lines = [
+            "📰 **Smart Catch-up**",
+            self._neutral_digest(briefing.digest),
+        ]
         for item in briefing.items[:12]:
             source = by_id.get(item.source_id)
             if source:
-                lines.append(
-                    f"• **[{item.priority}] {item.title}** — {item.summary}\n"
-                    f"  {source.jump_url}"
+                lines.extend(
+                    self._format_item(
+                        source.guild_id,
+                        item,
+                        source,
+                        show_priority=True,
+                    )
                 )
         await destination.send("\n".join(lines)[:1900])
         for item in briefing.items:
@@ -94,8 +102,12 @@ class BriefingCog(commands.Cog):
                 and item.priority == "critical"
                 and item.item_type != "deadline"
             ):
+                summary = self._named_summary(
+                    item.summary,
+                    source.author_name,
+                )
                 await destination.send(
-                    f"🚨 **{item.title}** — {item.summary}\n"
+                    f"🚨 **{item.title}** — {summary}\n"
                     f"Nguồn: {source.jump_url}"
                 )
         now = datetime.now(timezone.utc)
@@ -216,14 +228,68 @@ class BriefingCog(commands.Cog):
             )
             return
         by_id = {record.message_id: record for record in records}
-        lines = [f"📰 **Catch-up {hours} giờ**", briefing.digest]
+        lines = [
+            f"📰 **Catch-up {hours} giờ**",
+            self._neutral_digest(briefing.digest),
+        ]
         for item in briefing.items[:10]:
             source_record = by_id.get(item.source_id)
             if source_record:
-                lines.append(
-                    f"• **{item.title}** — {item.summary}\n"
-                    f"  {source_record.jump_url}"
+                lines.extend(
+                    self._format_item(
+                        source_record.guild_id,
+                        item,
+                        source_record,
+                        show_priority=False,
+                    )
                 )
         await interaction.followup.send(
             "\n".join(lines)[:1900], ephemeral=True
         )
+
+    @staticmethod
+    def _neutral_digest(digest: str) -> str:
+        if re.search(r"\bbạn\b", digest, flags=re.IGNORECASE):
+            return "Tóm tắt các thông tin quan trọng mới:"
+        return digest
+
+    def _format_item(
+        self,
+        guild_id: int,
+        item,
+        source,
+        *,
+        show_priority: bool,
+    ) -> list[str]:
+        summary = self._named_summary(item.summary, source.author_name)
+        label = (
+            f"[{item.priority}] {item.title}"
+            if show_priority
+            else item.title
+        )
+        lines = [
+            f"• **{label}** — {summary}\n"
+            f"  Nguồn: {source.author_name} · {source.jump_url}"
+        ]
+        for related in self.bot.deps.briefing_service.related_sources(
+            guild_id,
+            item.related_source_ids,
+        ):
+            related_name = related["author_name"] or "không rõ người"
+            lines.append(
+                f"  ↳ Liên quan: {related_name} · {related['source_url']}"
+            )
+        return lines
+
+    @staticmethod
+    def _named_summary(summary: str, author_name: str) -> str:
+        summary = re.sub(
+            r"^bạn\b",
+            author_name,
+            summary.strip(),
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        if author_name.casefold() not in summary.casefold():
+            summary = f"{author_name}: {summary}"
+        return summary

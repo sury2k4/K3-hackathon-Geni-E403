@@ -1,4 +1,5 @@
-from datetime import timezone
+import asyncio
+import logging
 
 import discord
 from discord import app_commands
@@ -9,24 +10,69 @@ from app.bot.views import SimilarQuestionView
 from app.models import MessageRecord
 
 
+log = logging.getLogger(__name__)
+
+
 class QaSearchCog(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self._startup_index_task: asyncio.Task | None = None
 
     def record(
-        self, message: discord.Message, index_channel_id: int | None = None
+        self,
+        message: discord.Message,
+        index_channel_id: int | None = None,
+        thread_name: str | None = None,
     ) -> MessageRecord:
+        content = " ".join(message.content.split())
+        if thread_name and message.id == message.channel.id:
+            content = f"{thread_name}\n{content}"
         return MessageRecord(
             message_id=message.id,
             guild_id=message.guild.id,
             channel_id=index_channel_id or message.channel.id,
             author_id=message.author.id,
             author_name=message.author.display_name,
-            content=" ".join(message.content.split()),
+            content=content,
             created_at=message.created_at,
             jump_url=message.jump_url,
             mentions=tuple(user.id for user in message.mentions),
+            is_question_hint=bool(
+                thread_name and message.id == message.channel.id
+            ),
         )
+
+    def start_auto_reindex(self) -> None:
+        if self._startup_index_task and not self._startup_index_task.done():
+            return
+        self._startup_index_task = asyncio.create_task(
+            self._auto_reindex(),
+            name="qa-forum-auto-reindex",
+        )
+
+    async def _auto_reindex(self) -> None:
+        for guild in self.bot.guilds:
+            configured = self.bot.deps.setup_service.get(guild.id)
+            if not configured or not configured.qa_channel_id:
+                continue
+            try:
+                channel = self.bot.get_channel(
+                    configured.qa_channel_id
+                ) or await self.bot.fetch_channel(configured.qa_channel_id)
+                scanned, indexed = await self._reindex_channel(channel, 2000)
+                log.info(
+                    "QA auto-index guild=%s channel=%s scanned=%s indexed=%s",
+                    guild.id,
+                    configured.qa_channel_id,
+                    scanned,
+                    indexed,
+                )
+            except Exception:
+                log.exception(
+                    "QA auto-index failed guild=%s channel=%s",
+                    guild.id,
+                    configured.qa_channel_id,
+                )
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -48,17 +94,29 @@ class QaSearchCog(commands.Cog):
         )
         if not belongs_to_qa:
             return
-        record = self.record(message, configured.qa_channel_id)
-        similar = self.bot.deps.qa_service.find_similar(
-            message.guild.id, message.channel.id, message.content
+
+        thread_name = (
+            message.channel.name
+            if isinstance(message.channel, discord.Thread)
+            else None
         )
-        is_question = self.bot.deps.qa_service.index_message(record)
-        if is_question and similar:
+        record = self.record(
+            message,
+            configured.qa_channel_id,
+            thread_name=thread_name,
+        )
+        if not self.bot.deps.qa_service.is_question_record(record):
+            return
+        similar = await self.bot.deps.qa_service.find_similar(
+            message.guild.id,
+            configured.qa_channel_id,
+            record.content,
+        )
+        await self.bot.deps.qa_service.index_message(record)
+        if similar:
             lines = ["💡 **Có thể câu hỏi này đã xuất hiện:**"]
             for result in similar:
-                lines.append(
-                    f"• {result.content[:180]}\n  {result.jump_url}"
-                )
+                lines.append(f"• {result.content[:180]}\n  {result.jump_url}")
             await message.reply(
                 "\n".join(lines)[:1900],
                 view=SimilarQuestionView(),
@@ -79,22 +137,25 @@ class QaSearchCog(commands.Cog):
                 "Chưa cấu hình channel hỏi đáp bằng `/setup`.", ephemeral=True
             )
             return
-        results = self.bot.deps.qa_service.find_similar(
-            interaction.guild.id, configured.qa_channel_id, question
+        await interaction.response.defer(ephemeral=True)
+        results = await self.bot.deps.qa_service.find_similar(
+            interaction.guild.id,
+            configured.qa_channel_id,
+            question,
         )
         if not results:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 "Chưa tìm thấy câu hỏi tương tự. Bạn có thể đăng câu hỏi mới.",
                 ephemeral=True,
             )
             return
-        lines = ["💡 **Các câu hỏi gần nhất:**"]
+        lines = ["💡 **Các câu hỏi tương tự:**"]
         for result in results:
             lines.append(
                 f"• {result.content[:220]}\n"
                 f"  {result.author_name} · {result.jump_url}"
             )
-        await interaction.response.send_message(
+        await interaction.followup.send(
             "\n".join(lines)[:1900],
             ephemeral=True,
             view=SimilarQuestionView(),
@@ -121,42 +182,56 @@ class QaSearchCog(commands.Cog):
         qa_channel = self.bot.get_channel(
             configured.qa_channel_id
         ) or await self.bot.fetch_channel(configured.qa_channel_id)
-        indexed = 0
+        scanned, indexed = await self._reindex_channel(qa_channel, limit)
+        await interaction.followup.send(
+            f"Đã quét {scanned} tin và index/cập nhật {indexed} câu hỏi.",
+            ephemeral=True,
+        )
+
+    async def _reindex_channel(
+        self,
+        qa_channel: discord.abc.GuildChannel,
+        limit: int,
+    ) -> tuple[int, int]:
+        records: list[MessageRecord] = []
         if isinstance(qa_channel, discord.ForumChannel):
-            threads = list(qa_channel.threads)
+            active_threads = [
+                thread
+                for thread in await qa_channel.guild.active_threads()
+                if thread.parent_id == qa_channel.id
+            ]
+            threads = list(active_threads)
             seen = {thread.id for thread in threads}
             async for thread in qa_channel.archived_threads(limit=None):
                 if thread.id not in seen:
                     threads.append(thread)
                     seen.add(thread.id)
             for thread in threads:
-                remaining = limit - indexed
+                remaining = limit - len(records)
                 if remaining <= 0:
                     break
                 async for message in thread.history(
-                    limit=remaining, oldest_first=True
+                    limit=remaining,
+                    oldest_first=True,
                 ):
                     if not message.author.bot and message.content.strip():
-                        self.bot.deps.qa_service.index_message(
-                            self.record(message, configured.qa_channel_id)
+                        records.append(
+                            self.record(
+                                message,
+                                qa_channel.id,
+                                thread_name=thread.name,
+                            )
                         )
-                        indexed += 1
         elif isinstance(qa_channel, discord.TextChannel):
             async for message in qa_channel.history(
-                limit=limit, oldest_first=True
+                limit=limit,
+                oldest_first=True,
             ):
                 if not message.author.bot and message.content.strip():
-                    self.bot.deps.qa_service.index_message(
-                        self.record(message, configured.qa_channel_id)
-                    )
-                    indexed += 1
+                    records.append(self.record(message, qa_channel.id))
         else:
-            await interaction.followup.send(
-                "Channel hỏi đáp phải là Text Channel hoặc Forum.",
-                ephemeral=True,
+            raise ValueError(
+                "Channel hỏi đáp phải là Text Channel hoặc Forum."
             )
-            return
-        await interaction.followup.send(
-            f"Đã index {indexed} tin nhắn từ channel hỏi đáp.",
-            ephemeral=True,
-        )
+        indexed = await self.bot.deps.qa_service.index_messages(records)
+        return len(records), indexed

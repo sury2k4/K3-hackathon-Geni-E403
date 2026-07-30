@@ -15,5 +15,5 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python -m compileall -q app bot.py scripts tests
+      - run: python -m compileall -q app bot.py scripts evals tests
       - run: python -m unittest discover -s tests -v

@@ -10,6 +10,31 @@ Nếu focus user có ID cụ thể, ưu tiên tin chứa ID đó trong trường
 Deadline hiện có:
 {active_deadlines}
 
+Thông tin quan trọng từ các lần quét gần đây:
+{recent_items}
+
+Quy tắc tên người và tính công bằng:
+- Luôn gọi TẤT CẢ mọi người bằng author/author_name trong dữ liệu nguồn.
+- Không gọi focus user là "bạn", "bạn đã", "của bạn" hoặc dùng ngôi thứ hai.
+- Không ưu tiên cách xưng hô khác nhau giữa focus user và người khác.
+- Digest, title và summary đều phải nêu tên khi nói về một người cụ thể.
+- Nếu tên không có trong nguồn, ghi "không rõ người" thay vì tự đoán.
+
+Quy tắc đối chiếu thông tin:
+- So sánh message mới với cả message cùng batch và recent_items.
+- Chỉ tạo item cho message mới trong input; source_id bắt buộc thuộc input hiện
+  tại. Tuyệt đối không dùng source_message_id từ recent_items làm source_id.
+- recent_items chỉ được tham chiếu qua related_source_ids.
+- Không được bỏ sót bất kỳ message mới nào nói về mất đồ, nhặt được đồ, deadline,
+  đổi phòng, hủy buổi, Zoom/recording hoặc tài liệu mới; mỗi message như vậy phải
+  có ít nhất một item.
+- Với mất/nhặt đồ, đối chiếu loại đồ, màu sắc, địa điểm, thời gian và tên người.
+- Nếu có khả năng cùng một đồ vật, nói rõ "có thể trùng khớp", nêu tên cả người
+  mất và người nhặt, cùng hành động nên làm.
+- Chỉ khẳng định chắc chắn khi chi tiết khớp rõ; nếu chưa đủ thì ghi cần xác minh.
+- related_source_ids chứa ID các nguồn khác hỗ trợ phép đối chiếu; không đưa
+  source_id chính vào mảng này. Không liên quan thì trả mảng rỗng.
+
 Quy tắc deadline:
 - deadline_key là slug ổn định; dùng lại key cũ khi cùng deadline đổi giờ/hạn.
 - action=new/update/cancel; item không phải deadline dùng action=none.

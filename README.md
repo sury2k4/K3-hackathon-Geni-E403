@@ -4,7 +4,8 @@ Discord AI Copilot giúp học viên bắt kịp nội dung khóa học mà khô
 hàng trăm tin nhắn. Toàn bộ hệ thống chạy local bằng Docker Compose, gồm:
 
 - một container Python chạy Discord bot;
-- một container PostgreSQL 17 lưu cấu hình, message index, deadline và task;
+- một container PostgreSQL 17 + pgvector lưu cấu hình, hybrid search index,
+  deadline và task;
 - một Docker volume để dữ liệu không mất khi restart hoặc nâng cấp container.
 
 Không cần Render, VPS hay chạy `python bot.py` thủ công.
@@ -36,6 +37,12 @@ Kết quả của cùng một batch được cache trong PostgreSQL để không
 Nếu OpenAI tạm lỗi, bot fallback bằng bộ lọc từ khóa và không tự bật reminder cho
 deadline không chắc chắn.
 
+Bot luôn hiển thị `author_name` cho mọi nguồn, kể cả người gọi `/catchup`; không
+đổi riêng người đó thành “bạn”. Các thông báo mất/nhặt đồ mới được so sánh với
+30 information item gần nhất. Khi loại đồ, màu sắc, địa điểm hoặc thời gian có
+khả năng trùng, bản tin nêu tên cả hai phía, ghi mức chắc chắn và đính kèm link
+nguồn liên quan.
+
 ### 1.2 Ask Before You Ask
 
 Channel hỏi đáp hiện được cấu hình mặc định là Discord Forum:
@@ -44,14 +51,28 @@ Channel hỏi đáp hiện được cấu hình mặc định là Discord Forum:
 1532247311059648517
 ```
 
-Bot index message trong:
+Bot tự động index khi khởi động và tiếp tục index câu hỏi mới trong:
 
 - thread đang hoạt động;
 - thread đã archive;
 - các câu hỏi mới được đăng sau khi bot chạy.
 
-Tìm kiếm dùng PostgreSQL `pg_trgm`, không gọi OpenAI và không tốn token. Khi câu
-hỏi mới giống câu hỏi cũ, bot trả tối đa ba kết quả cùng link nguồn.
+Mỗi Forum post được lưu dưới `forum_id`, không phải `thread_id`. Tiêu đề post và
+starter message được ghép thành tài liệu tìm kiếm; link kết quả vẫn trỏ thẳng về
+starter message gốc.
+
+Tìm kiếm hybrid gồm:
+
+1. **BM25:** khớp từ khóa tiếng Việt đã chuẩn hóa, dựa trên term frequency,
+   document frequency và độ dài câu hỏi.
+2. **pgvector:** embedding `text-embedding-3-small` tìm câu tương đồng về ngữ
+   nghĩa.
+3. **RRF:** Reciprocal Rank Fusion hợp nhất thứ hạng BM25 và vector, không cộng
+   trực tiếp hai thang điểm khác đơn vị.
+
+Bot trả tối đa ba kết quả cùng link nguồn. Embedding chỉ được tạo cho câu hỏi
+mới hoặc câu hỏi có nội dung thay đổi, nên restart không gọi API lại cho toàn bộ
+index.
 
 Người dùng có thể chủ động kiểm tra:
 
@@ -176,12 +197,16 @@ Các biến quan trọng:
 | `DISCORD_TOKEN` | Có | Token Discord bot |
 | `OPENAI_API_KEY` | Có | OpenAI API key |
 | `OPENAI_MODEL` | Có | Mặc định `gpt-4o-mini` |
+| `OPENAI_EMBEDDING_MODEL` | Có | Mặc định `text-embedding-3-small` |
+| `OPENAI_EMBEDDING_DIMENSIONS` | Có | Phải là `1536` theo schema pgvector |
 | `SOURCE_CHANNEL_ID` | Bootstrap | Channel bot đọc nội dung |
 | `DESTINATION_CHANNEL_ID` | Bootstrap | Channel nhận bản tổng hợp |
 | `QA_CHANNEL_ID` | Bootstrap | Text Channel hoặc Forum hỏi đáp |
 | `BOT_TIMEZONE` | Có | Mặc định `Asia/Ho_Chi_Minh` |
 | `SCAN_INTERVAL_HOURS` | Có | Chu kỳ quét, mặc định 2 giờ |
-| `QA_SIMILARITY_THRESHOLD` | Có | Ngưỡng câu hỏi tương tự |
+| `QA_VECTOR_MIN_SIMILARITY` | Có | Ngưỡng cosine của nhánh vector |
+| `QA_RRF_K` | Có | Hằng số làm mượt RRF, mặc định `60` |
+| `QA_CANDIDATE_LIMIT` | Có | Số ứng viên mỗi nhánh BM25/vector |
 | `FEATURE_QA_SEARCH` | Không | Bật/tắt Ask Before You Ask |
 | `FEATURE_TASK_PLANNING` | Không | Bật/tắt `/plan` |
 | `POSTGRES_DB` | Có | Tên database local |
@@ -313,14 +338,14 @@ Kiểm tra:
 Sau khi `/setup`, không cần sửa Channel ID trong `.env` hoặc restart Docker khi
 đổi channel.
 
-Với Forum hỏi đáp đã có nhiều thread, admin chạy một lần:
+Bot sẽ tự quét lịch sử Forum khi khởi động. Admin vẫn có thể ép kiểm tra lại:
 
 ```text
 /qa_reindex limit:2000
 ```
 
-Bot sẽ index cả thread đang hoạt động và thread đã archive, tối đa theo số message
-được chọn.
+Bot sẽ fetch trực tiếp cả thread đang hoạt động và thread đã archive, không phụ
+thuộc Discord cache. Lệnh chỉ tạo embedding cho post chưa có hoặc đã thay đổi.
 
 ---
 
@@ -440,6 +465,8 @@ Migration tự chạy mỗi lần bot khởi động:
 ```text
 app/migrations/001_initial.sql
 app/migrations/002_upgrade_legacy.sql
+app/migrations/003_hybrid_qa_search.sql
+app/migrations/004_information_item_authors.sql
 ```
 
 Bảng chính:
@@ -456,7 +483,12 @@ Bảng chính:
 - `reminders`.
 
 Không sửa migration đã chạy trên database thật. Khi cần thay đổi schema, tạo file
-mới như `003_feature_name.sql`.
+mới như `004_feature_name.sql`.
+
+`message_index` có hai index phục vụ hybrid retrieval:
+
+- GIN trên `search_tokens` cho BM25;
+- HNSW `vector_cosine_ops` trên embedding `vector(1536)`.
 
 Mở PostgreSQL shell:
 
@@ -505,13 +537,14 @@ Kết quả kỳ vọng:
 
 ```text
 model=gpt-4o-mini
-digest_present=True
-item_count=2
-types=deadline,lost_item
-source_ids=1001,1002
+embedding_model=text-embedding-3-small
+embedding_dimensions=1536
+fair_names=True
+cross_batch_match=True
 ```
 
-Script không in key.
+Script không in key. Test sẽ fail nếu AI dùng đại từ “bạn”, bỏ tên một trong
+các bên, không liên kết thông báo mất ví với nhặt ví, hoặc embedding sai số chiều.
 
 ### 11.3 Test trực tiếp trên host
 
@@ -521,6 +554,26 @@ Nếu đã cài dependencies và PostgreSQL đang chạy:
 python -m unittest discover -s tests -v
 python -m scripts.test_openai_live
 ```
+
+### 11.4 Benchmark retrieval 50 ca
+
+```bash
+python -m evals.qa_retrieval
+```
+
+Eval lấy 50 câu hỏi thật từ Forum, dùng GPT-4o mini tạo paraphrase rồi đo BM25,
+pgvector và RRF. Đây là live eval có tính phí và không chạy tự động trong CI.
+
+Baseline ngày 30/07/2026:
+
+| Retriever | Recall@1 | Recall@3 | MRR@3 |
+| --- | ---: | ---: | ---: |
+| BM25 | 92% | 98% | 94,33% |
+| pgvector | 92% | 100% | 95,33% |
+| RRF | 94% | 98% | 95,67% |
+
+Tỷ lệ Discord jump URL hợp lệ là **100%**. Chi tiết phương pháp nằm tại
+`evals/README.md`.
 
 ---
 
@@ -649,14 +702,28 @@ docker compose restart bot
 
 1. Kiểm tra `/setup_show` có đúng Forum ID.
 2. Bot cần View Channel, Read Message History và Send Messages in Threads.
-3. Chạy:
+3. Kiểm tra log auto-index:
+
+```bash
+docker compose logs bot | grep "QA auto-index"
+```
+
+4. Chạy:
 
 ```text
 /qa_reindex limit:2000
 ```
 
-4. Giảm `QA_SIMILARITY_THRESHOLD` nhẹ, ví dụ `0.18`, nếu câu tiếng Việt viết rất
-   khác nhau.
+5. Kiểm tra số câu đã index:
+
+```bash
+docker compose exec -T postgres sh -c \
+  'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c \
+  "SELECT channel_id, COUNT(*) FROM message_index GROUP BY channel_id;"'
+```
+
+6. Giảm `QA_VECTOR_MIN_SIMILARITY` nhẹ, ví dụ `0.30`, nếu câu viết rất khác
+   nhau. BM25 vẫn hoạt động độc lập và RRF sẽ hợp nhất hai nhánh.
 
 ### Bot không DM deadline
 

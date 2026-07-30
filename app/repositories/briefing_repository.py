@@ -31,13 +31,22 @@ class BriefingRepository:
         title: str,
         summary: str,
         source_url: str,
+        author_id: int,
+        author_name: str,
         now: datetime,
     ) -> None:
         self.connection.execute(
             """INSERT INTO information_items
-               (guild_id,source_message_id,item_type,priority,title,summary,source_url,created_at)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-               ON CONFLICT(guild_id,source_message_id,item_type) DO NOTHING""",
+               (guild_id,source_message_id,item_type,priority,title,summary,
+                source_url,author_id,author_name,created_at)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT(guild_id,source_message_id,item_type) DO UPDATE SET
+                 priority=EXCLUDED.priority,
+                 title=EXCLUDED.title,
+                 summary=EXCLUDED.summary,
+                 source_url=EXCLUDED.source_url,
+                 author_id=EXCLUDED.author_id,
+                 author_name=EXCLUDED.author_name""",
             (
                 guild_id,
                 source_message_id,
@@ -46,6 +55,8 @@ class BriefingRepository:
                 title,
                 summary,
                 source_url,
+                author_id,
+                author_name,
                 now,
             ),
         )
@@ -56,4 +67,20 @@ class BriefingRepository:
             """SELECT * FROM information_items WHERE guild_id=%s
                ORDER BY id DESC LIMIT %s""",
             (guild_id, limit),
+        ).fetchall()
+
+    def sources_by_message_ids(
+        self,
+        guild_id: int,
+        message_ids: tuple[int, ...],
+    ) -> list[dict]:
+        if not message_ids:
+            return []
+        return self.connection.execute(
+            """SELECT DISTINCT ON (source_message_id)
+                      source_message_id,source_url,author_name,title,summary
+               FROM information_items
+               WHERE guild_id=%s AND source_message_id=ANY(%s)
+               ORDER BY source_message_id,id DESC""",
+            (guild_id, list(message_ids)),
         ).fetchall()

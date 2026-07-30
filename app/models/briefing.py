@@ -13,6 +13,7 @@ class MessageRecord:
     created_at: datetime
     jump_url: str
     mentions: tuple[int, ...] = ()
+    is_question_hint: bool = False
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class ImportantItem:
     category: str = "other"
     due_at: datetime | None = None
     confidence: str = "low"
+    related_source_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

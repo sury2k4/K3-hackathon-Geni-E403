@@ -80,6 +80,9 @@ class CopilotBot(commands.Bot):
 
     async def on_ready(self):
         await self._bootstrap_default_channels()
+        qa_cog = self.get_cog("QaSearchCog")
+        if qa_cog:
+            qa_cog.start_auto_reindex()
         if not self._persistent_views_loaded:
             for deadline in self.deps.deadline_repository.all_active():
                 self.add_view(

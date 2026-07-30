@@ -12,22 +12,50 @@ log = logging.getLogger(__name__)
 
 
 class OpenAIProvider:
-    def __init__(self, api_key: str, model: str, timezone):
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timezone,
+        embedding_model: str = "text-embedding-3-small",
+        embedding_dimensions: int = 1536,
+    ):
         self.client = AsyncOpenAI(api_key=api_key)
         self.model = model
         self.timezone = timezone
+        self.embedding_model = embedding_model
+        self.embedding_dimensions = embedding_dimensions
         self.prompts_dir = Path(__file__).resolve().parents[2] / "prompts"
+
+    async def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        response = await self.client.embeddings.create(
+            model=self.embedding_model,
+            input=[text[:8000] for text in texts],
+            dimensions=self.embedding_dimensions,
+            encoding_format="float",
+        )
+        log.info(
+            "openai operation=embedding model=%s items=%s tokens=%s",
+            self.embedding_model,
+            len(texts),
+            getattr(response.usage, "prompt_tokens", None),
+        )
+        return [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
 
     async def analyze_messages(
         self,
         messages: list[MessageRecord],
         active_deadlines: list[dict],
+        recent_items: list[dict],
         focus_user_id: int | None = None,
     ) -> Briefing:
         prompt = (self.prompts_dir / "briefing.txt").read_text(encoding="utf-8")
         prompt = prompt.format(
             current_time=datetime.now(self.timezone).isoformat(),
             active_deadlines=json.dumps(active_deadlines, ensure_ascii=False, default=str),
+            recent_items=json.dumps(recent_items, ensure_ascii=False, default=str),
             focus_user_id=(
                 str(focus_user_id) if focus_user_id is not None else "không có"
             ),
@@ -78,6 +106,10 @@ class OpenAIProvider:
                     category=item["category"],
                     due_at=due_at,
                     confidence=item["confidence"],
+                    related_source_ids=tuple(
+                        int(source_id)
+                        for source_id in item["related_source_ids"]
+                    ),
                 )
             )
         return Briefing(digest=raw["digest"], items=items)
@@ -196,6 +228,10 @@ class OpenAIProvider:
                                 "type": "string",
                                 "enum": ["high", "low"],
                             },
+                            "related_source_ids": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
                         },
                         "required": [
                             "source_id",
@@ -208,6 +244,7 @@ class OpenAIProvider:
                             "category",
                             "due_at",
                             "confidence",
+                            "related_source_ids",
                         ],
                         "additionalProperties": False,
                     },
