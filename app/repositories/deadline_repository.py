@@ -109,6 +109,50 @@ class DeadlineRepository:
         self.connection.commit()
         return self.get(deadline_id), True
 
+    def save_pending(self, guild_id, item, source_url, now) -> dict:
+        row = self.connection.execute(
+            """INSERT INTO pending_deadlines
+               (guild_id,deadline_key,category,title,due_at,source_url,confidence,updated_at)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT(guild_id,deadline_key) DO UPDATE SET
+                 category=EXCLUDED.category, title=EXCLUDED.title,
+                 due_at=COALESCE(EXCLUDED.due_at,pending_deadlines.due_at),
+                 source_url=EXCLUDED.source_url, confidence=EXCLUDED.confidence,
+                 status='pending', updated_at=EXCLUDED.updated_at
+               RETURNING *""",
+            (guild_id, item.deadline_key, item.category, item.title, item.due_at,
+             source_url, item.confidence, now),
+        ).fetchone()
+        self.connection.commit()
+        return row
+
+    def get_pending(self, guild_id: int, deadline_key: str) -> dict | None:
+        row = self.connection.execute(
+            """SELECT * FROM pending_deadlines
+               WHERE guild_id=%s AND deadline_key=%s AND status IN ('pending','verified')""",
+            (guild_id, deadline_key),
+        ).fetchone()
+        self.connection.commit()
+        return row
+
+    def mark_pending_verified(self, guild_id, deadline_key, source_url, now) -> dict:
+        row = self.connection.execute(
+            """UPDATE pending_deadlines SET status='verified', verified_source_url=%s,
+               updated_at=%s WHERE guild_id=%s AND deadline_key=%s
+               RETURNING *""",
+            (source_url, now, guild_id, deadline_key),
+        ).fetchone()
+        self.connection.commit()
+        return row
+
+    def close_pending(self, guild_id: int, deadline_key: str, now) -> None:
+        self.connection.execute(
+            """UPDATE pending_deadlines SET status='closed', updated_at=%s
+               WHERE guild_id=%s AND deadline_key=%s""",
+            (now, guild_id, deadline_key),
+        )
+        self.connection.commit()
+
     def _version(
         self, deadline_id: int, revision: int, change: DeadlineChange, now: datetime
     ) -> None:

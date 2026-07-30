@@ -276,6 +276,7 @@ class OpenAIProvider:
                                 "type": "string",
                                 "enum": [
                                     "deadline",
+                                    "deadline_confirmation",
                                     "decision",
                                     "question_needs_reply",
                                     "lost_item",

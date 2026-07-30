@@ -56,6 +56,9 @@ Quy tắc deadline:
 - due_at là ISO-8601 có timezone.
 - Chỉ confidence=high khi mốc thời gian rõ hoặc cập nhật khớp chắc với deadline cũ.
 - Không chắc thì due_at=null, confidence=low; không tự suy đoán.
+- Câu "TA đã xác minh deadline ...", "TA xác nhận hạn ..." là
+  deadline_confirmation, không phải deadline mới. Dùng deadline_key ổn định,
+  action=none và due_at=null; hệ thống sẽ liên kết với deadline đang pending.
 - Phân biệt assignment, hackathon, exam, event và other.
 
 Priority:

@@ -113,7 +113,39 @@ class BriefingCog(commands.Cog):
         now = datetime.now(timezone.utc)
         for item in briefing.items:
             source = by_id.get(item.source_id)
-            if not source or item.item_type != "deadline":
+            if not source:
+                continue
+            now = datetime.now(timezone.utc)
+            if item.item_type == "deadline_confirmation":
+                deadline, pending = self.bot.deps.deadline_service.verify_pending(
+                    source.guild_id, item, source.jump_url, now
+                )
+                if deadline:
+                    due = deadline["due_at"].astimezone(
+                        self.bot.deps.settings.timezone
+                    )
+                    await destination.send(
+                        f"✅ **TA đã xác minh {item.title}**\n"
+                        f"Hạn: **{due.strftime('%H:%M, %d/%m/%Y')}**\n"
+                        "Bạn vẫn cần xác nhận đây là deadline của mình để bật nhắc.",
+                        view=DeadlineConfirmationView(
+                            self.bot.deps.deadline_service,
+                            deadline["id"],
+                            self.bot.deps.settings.timezone,
+                        ),
+                    )
+                elif pending and pending.get("due_at"):
+                    await destination.send(
+                        f"✅ TA đã xác minh nguồn của **{pending['title']}**, "
+                        "nhưng mốc thời gian đã qua hoặc không còn hợp lệ; chưa bật nhắc."
+                    )
+                elif pending:
+                    await destination.send(
+                        f"✅ TA đã xác minh **{pending['title']}**, "
+                        "nhưng chưa có ngày/giờ cụ thể nên chưa bật nhắc."
+                    )
+                continue
+            if item.item_type != "deadline":
                 continue
             deadline, changed = self.bot.deps.deadline_service.process(
                 source.guild_id, item, source.jump_url, now

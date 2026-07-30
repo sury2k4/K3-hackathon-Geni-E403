@@ -277,6 +277,8 @@ class BriefingService:
             return item.action in {"new", "update", "cancel"} and (
                 item.action == "cancel" or item.due_at is not None
             )
+        if item.item_type == "deadline_confirmation":
+            return bool(item.deadline_key.strip())
         if item.item_type == "question_needs_reply":
             return len(message.content.strip()) >= 12 and (
                 "?" in message.content or bool(message.mentions)

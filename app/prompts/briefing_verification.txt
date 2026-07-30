@@ -32,6 +32,9 @@ Deadline/lịch học:
   quote cũ không phải deadline.
 - Đổi phòng/hủy buổi cũng phải là khẳng định rõ, không phải câu hỏi hay tin đồn.
 - Với deadline không chắc hoặc thiếu mốc thời gian, không output item.
+- Câu "TA đã xác minh deadline ..." hoặc "TA xác nhận hạn ..." là
+  deadline_confirmation nếu có deadline pending tương ứng; giữ deadline_key,
+  action=none, due_at=null để hệ thống liên kết, không tạo hạn mới.
 - Câu "deadline ... được dời từ X sang Y", "hạn chuyển sang Y" là update cùng
   deadline hiện có, không tạo deadline mới. Giữ lại deadline_key ổn định khi
   nhận ra cùng assignment/hackathon/exam/event.
@@ -61,6 +64,7 @@ Quy tắc output:
   related_source_ids.
 - related_source_ids không chứa source_id chính.
 - deadline_key ổn định; action=new/update/cancel; item khác dùng action=none.
-- due_at ISO-8601 có timezone; deadline thiếu due_at phải bị loại.
+- due_at ISO-8601 có timezone; deadline thường thiếu due_at phải bị loại,
+  ngoại lệ deadline_confirmation được phép để liên kết pending.
 - Mỗi source chỉ có tối đa một item cuối cùng.
 - Nếu không còn item hợp lệ, digest để chuỗi rỗng và items để mảng rỗng.
