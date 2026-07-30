@@ -44,6 +44,8 @@ Quy tắc đối chiếu thông tin:
   deadline, đổi phòng, hủy buổi, Zoom/recording hoặc tài liệu, chỉ giữ khi nó
   khẳng định một sự kiện mới có thể hành động theo các quy tắc lọc nhiễu trên.
 - Với mất/nhặt đồ, đối chiếu loại đồ, màu sắc, địa điểm, thời gian và tên người.
+- Một tin mới tự khẳng định mất/rơi hoặc đã nhặt/tìm thấy vẫn là item mới dù
+  có tin cũ tương tự; không loại chỉ vì cùng người hoặc cùng đồ vật.
 - Nếu có khả năng cùng một đồ vật, nói rõ "có thể trùng khớp", nêu tên cả người
   mất và người nhặt, cùng hành động nên làm.
 - Chỉ khẳng định chắc chắn khi chi tiết khớp rõ; nếu chưa đủ thì ghi cần xác minh.

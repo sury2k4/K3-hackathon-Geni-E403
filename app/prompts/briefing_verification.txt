@@ -25,6 +25,9 @@ Mất/nhặt đồ:
   và suy đoán "chắc A làm rơi" không phải sự kiện mới.
 - Chỉ thêm related_source_ids khi loại đồ, đặc điểm, nơi hoặc thời gian tạo bằng
   chứng mạnh rằng hai nguồn nói về cùng một đồ vật.
+- Tin mới tự khẳng định mất/rơi hoặc đã nhặt/tìm thấy không được loại chỉ vì
+  có sự kiện tương tự trong recent_items; hãy giữ source mới và chỉ dùng
+  related_source_ids khi thật sự cùng một đồ vật.
 
 Deadline/lịch học:
 - Deadline chỉ hợp lệ khi nguồn khẳng định mốc hạn hoặc cập nhật/hủy có căn cứ.

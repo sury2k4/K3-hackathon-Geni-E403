@@ -192,6 +192,34 @@ class BriefingService:
                 )
         chosen = verified or candidate
         semantic_result = verified is not None
+        if semantic_result:
+            # A clear first-person loss or found report is a high-cost omission:
+            # keep it even when the verifier over-penalizes similarity to an
+            # older incident in recent_items. The lexical predicate is narrow
+            # (asserted loss/found only; questions and banter do not match).
+            known_sources = {
+                item.source_id
+                for item in chosen.items
+                if item.item_type == "lost_item"
+            }
+            rescued = [
+                ImportantItem(
+                    source_id=message.message_id,
+                    item_type="lost_item",
+                    priority="high",
+                    title="Thông tin mất/nhặt đồ",
+                    summary=message.content[:300],
+                    confidence="low",
+                )
+                for message in messages
+                if message.message_id not in known_sources
+                and self._is_lost_or_found_report(message.content)
+            ]
+            if rescued:
+                chosen = replace(
+                    chosen,
+                    items=self._deduplicate_items(chosen.items + rescued),
+                )
         current_items = self._deduplicate_items(
             [
                 item
