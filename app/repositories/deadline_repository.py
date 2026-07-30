@@ -251,14 +251,29 @@ class DeadlineRepository:
         for row in rows:
             if row["snoozed_until"] and row["snoozed_until"] > now:
                 continue
-            for kind, seconds in offsets.items():
-                sent = self.connection.execute(
-                    """SELECT 1 FROM reminders
-                       WHERE user_id=%s AND deadline_id=%s AND reminder_kind=%s""",
-                    (row["user_id"], row["id"], kind),
-                ).fetchone()
-                if not sent and now >= row["due_at"] - timedelta(seconds=seconds):
-                    result.append((row, kind))
+            sent_rows = self.connection.execute(
+                """SELECT reminder_kind FROM reminders
+                   WHERE user_id=%s AND deadline_id=%s""",
+                (row["user_id"], row["id"]),
+            ).fetchall()
+            sent_kinds = {item["reminder_kind"] for item in sent_rows}
+            # Pick the nearest qualifying milestone. Older milestones are
+            # suppressed once a nearer one was sent, preventing late-confirmed
+            # deadlines from producing a burst of stale reminders.
+            for kind, seconds in sorted(offsets.items(), key=lambda pair: pair[1]):
+                if now < row["due_at"] - timedelta(seconds=seconds):
+                    continue
+                if kind in sent_kinds:
+                    continue
+                smaller_sent = any(
+                    sent_kind in sent_kinds
+                    and offsets.get(sent_kind, seconds + 1) < seconds
+                    for sent_kind in sent_kinds
+                )
+                if smaller_sent:
+                    continue
+                result.append((row, kind))
+                break
         return result
 
     def mark_reminder(
