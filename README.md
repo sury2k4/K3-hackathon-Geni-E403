@@ -376,7 +376,7 @@ docker compose --profile test run --rm --build test
 Trạng thái hiện tại:
 
 ```text
-14/14 tests passed
+19/19 tests passed
 ```
 
 Test bao gồm:

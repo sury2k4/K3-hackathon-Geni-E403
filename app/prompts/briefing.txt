@@ -7,6 +7,21 @@ Hãy tạo Smart Catch-up ngắn, chính xác và chỉ dựa trên tin nhắn n
 Mỗi item phải dùng đúng source_id để hệ thống gắn link về tin nhắn gốc.
 Nếu focus user có ID cụ thể, ưu tiên tin chứa ID đó trong trường mentions.
 
+Lọc nhiễu bắt buộc:
+- Không tạo item cho đùa cợt, reaction, chửi ngắn, tranh cãi, xác nhận sở hữu
+  không có bằng chứng, hoặc hội thoại như "điêu", "gà", "của t mà",
+  "sao lại pass", "=))))".
+- Không tạo question_needs_reply chỉ vì một câu có vẻ là câu hỏi; câu hỏi phải
+  liên quan khóa học, deadline, bài tập, lịch học, tài liệu hoặc cần hành động rõ.
+- "Có ai nhặt được X không?" là lời hỏi tiếp của người mất, không phải thông báo
+  có người đã nhặt được X.
+- Chỉ coi là found report khi người gửi khẳng định họ đã nhặt/tìm thấy đồ.
+- Chỉ coi là lost report khi có chủ thể và hành động mất/rơi/bỏ quên rõ ràng.
+- Tin đồn, giả định, câu hỏi xác nhận hoặc quote deadline cũ không phải deadline
+  mới. Chỉ tạo deadline khi nguồn khẳng định mốc hạn hoặc cập nhật có căn cứ.
+- Chỉ tạo Zoom/recording/tài liệu mới khi nguồn thực sự chia sẻ/upload/link;
+  câu hỏi "link ở đâu?", lời than không tìm thấy và link quảng cáo không phải item.
+
 Deadline hiện có:
 {active_deadlines}
 
@@ -25,9 +40,9 @@ Quy tắc đối chiếu thông tin:
 - Chỉ tạo item cho message mới trong input; source_id bắt buộc thuộc input hiện
   tại. Tuyệt đối không dùng source_message_id từ recent_items làm source_id.
 - recent_items chỉ được tham chiếu qua related_source_ids.
-- Không được bỏ sót bất kỳ message mới nào nói về mất đồ, nhặt được đồ, deadline,
-  đổi phòng, hủy buổi, Zoom/recording hoặc tài liệu mới; mỗi message như vậy phải
-  có ít nhất một item.
+- Không tạo item chỉ vì message có từ khóa. Với message mới nói về mất đồ,
+  deadline, đổi phòng, hủy buổi, Zoom/recording hoặc tài liệu, chỉ giữ khi nó
+  khẳng định một sự kiện mới có thể hành động theo các quy tắc lọc nhiễu trên.
 - Với mất/nhặt đồ, đối chiếu loại đồ, màu sắc, địa điểm, thời gian và tên người.
 - Nếu có khả năng cùng một đồ vật, nói rõ "có thể trùng khớp", nêu tên cả người
   mất và người nhặt, cùng hành động nên làm.

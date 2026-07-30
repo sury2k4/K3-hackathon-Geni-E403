@@ -83,6 +83,36 @@ class HistoricalRepository(FakeBriefingRepository):
         ]
 
 
+class NoisyConversationProvider:
+    async def analyze_messages(
+        self, messages, deadlines, recent_items, focus_user_id=None
+    ):
+        definitions = (
+            (1, "lost_item", "Rơi thẻ"),
+            (2, "lost_item", "Hỏi thẻ"),
+            (3, "lost_item", "Thẻ cũng rơi"),
+            (4, "lost_item", "Nhặt được thẻ"),
+            (5, "question_needs_reply", "Sao lại pass"),
+            (6, "question_needs_reply", "Của tôi"),
+            (7, "question_needs_reply", "Điêu"),
+            (8, "question_needs_reply", "Của t"),
+        )
+        return Briefing(
+            digest="Cuộc trò chuyện về thẻ.",
+            items=[
+                ImportantItem(
+                    source_id=source_id,
+                    item_type=item_type,
+                    priority="high" if item_type == "lost_item" else "medium",
+                    title=title,
+                    summary=title,
+                    related_source_ids=(1,) if source_id == 4 else (),
+                )
+                for source_id, item_type, title in definitions
+            ],
+        )
+
+
 class BriefingServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_caches_same_message_batch(self):
         provider = FakeProvider()
@@ -128,3 +158,113 @@ class BriefingServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item.source_id for item in result.items], [1001])
         self.assertEqual(result.items[0].item_type, "lost_item")
         self.assertEqual(repository.items[0][1], 1001)
+
+    async def test_filters_banter_and_false_lost_found_items(self):
+        repository = FakeBriefingRepository()
+        service = BriefingService(
+            NoisyConversationProvider(),
+            repository,
+            FakeDeadlineRepository(),
+        )
+        contents = (
+            ("khoihoang", "ô vãi tôi làm rơi thẻ học viên rồi"),
+            ("khoihoang", "có ai nhặt được thẻ ko"),
+            ("Rectangle", "ccó cái thẻ cx rơi"),
+            ("Hoàng Quang Minh", "tôi nhặt được thẻ của ai này"),
+            ("khoihoang", "sao lại pass"),
+            ("khoihoang", "của tôi mà 🙂"),
+            ("Rectangle", "điêu"),
+            ("Rectangle", "của t mà"),
+        )
+        now = datetime.now(timezone.utc)
+        messages = [
+            MessageRecord(
+                message_id=index,
+                guild_id=10,
+                channel_id=20,
+                author_id=100 + index,
+                author_name=author,
+                content=content,
+                created_at=now,
+                jump_url=f"https://discord/message/{index}",
+            )
+            for index, (author, content) in enumerate(contents, start=1)
+        ]
+        result = await service.create(10, 20, messages)
+        self.assertEqual(
+            {item.source_id for item in result.items},
+            {1, 4},
+        )
+        found_item = next(
+            item for item in result.items if item.source_id == 4
+        )
+        self.assertEqual(found_item.related_source_ids, (1,))
+
+    async def test_relevance_policy_keeps_course_question_not_casual_chat(self):
+        self.assertTrue(
+            BriefingService._is_actionable_question(
+                "cho em hỏi nộp bài lab 2 ở đâu ạ?",
+            )
+        )
+        self.assertFalse(
+            BriefingService._is_actionable_question("sao lại pass"),
+        )
+        self.assertFalse(
+            BriefingService._is_lost_or_found_report(
+                "có ai nhặt được thẻ ko",
+            )
+        )
+        self.assertFalse(
+            BriefingService._is_lost_or_found_report(
+                "ccó cái thẻ cx rơi",
+            )
+        )
+        self.assertTrue(
+            BriefingService._is_lost_or_found_report(
+                "tôi nhặt được thẻ của ai này",
+            )
+        )
+
+    async def test_relevance_policy_rejects_deadline_rumors_and_questions(self):
+        self.assertFalse(
+            BriefingService._is_deadline_signal(
+                "Mình nghe nói deadline có thể hoãn, nhưng không chắc.",
+            )
+        )
+        self.assertFalse(
+            BriefingService._is_deadline_signal(
+                "Deadline nộp báo cáo là khi nào nhỉ?",
+            )
+        )
+        self.assertTrue(
+            BriefingService._is_deadline_signal(
+                "TA xác nhận deadline nộp báo cáo là 17h thứ Sáu.",
+            )
+        )
+
+    async def test_relevance_policy_requires_an_actually_shared_resource(self):
+        self.assertFalse(
+            BriefingService._is_shared_resource(
+                "Có ai tìm thấy link recording chưa?",
+                ("zoom", "recording", "bản ghi"),
+            )
+        )
+        self.assertFalse(
+            BriefingService._is_shared_resource(
+                "Mình không thấy tài liệu mới, chỉ là quảng cáo.",
+                ("tài liệu", "slide"),
+            )
+        )
+        self.assertTrue(
+            BriefingService._is_shared_resource(
+                "Mình đã upload recording mới, link đây: [link_video]",
+                ("zoom", "recording", "bản ghi"),
+            )
+        )
+
+    async def test_relevance_policy_understands_indirect_loss_report(self):
+        self.assertTrue(
+            BriefingService._is_lost_or_found_report(
+                "Mình để áo ở thư viện mà giờ không thấy nữa.",
+            )
+        )

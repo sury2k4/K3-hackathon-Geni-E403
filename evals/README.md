@@ -41,3 +41,54 @@ Benchmark trên 50 paraphrase từ Forum `1532247311059648517`:
 
 Discord jump URL hợp lệ: **100%**. Baseline này dùng 82 Forum starter đã index;
 RRF trượt top 3 ở 1/50 ca.
+
+## Smart Catch-up relevance
+
+Chạy live eval từ scenario mất thẻ:
+
+```bash
+python -m evals.briefing_relevance
+```
+
+Fixture gồm 8 message: hai thông báo thật và sáu câu hỏi tiếp/đùa/tranh cãi.
+Kết quả đạt khi chỉ giữ message `1` và `4`, đồng thời lọc sáu message nhiễu.
+
+## Smart Catch-up extreme — 50 kịch bản
+
+Sinh dataset, chấm nhãn bằng 3 lượt giám khảo và chạy 50 live evaluation calls:
+
+```bash
+python -m evals.briefing_extreme
+```
+
+Chỉ sinh dataset:
+
+```bash
+python -m evals.briefing_extreme --generate-only
+```
+
+Chạy lại trên dataset đã lưu:
+
+```bash
+python -m evals.briefing_extreme --evaluate-only
+```
+
+Chỉ chấm lại nhãn bằng đồng thuận 2/3:
+
+```bash
+python -m evals.briefing_extreme --adjudicate-only
+```
+
+Mặc định `--evaluate-only` dùng bộ nhãn đã phân xử. Thêm `--raw-labels` chỉ khi
+cần kiểm tra nhãn thô do lượt sinh đầu tiên tạo ra.
+
+Artifact:
+
+- `evals/generated/briefing_extreme_50.json`;
+- `evals/generated/briefing_extreme_50_adjudicated.json`;
+- `evals/results/briefing_extreme_latest.json`.
+
+Metric gồm item precision/recall/F1, relation precision/recall/F1, exact match,
+độ chính xác trên case hoàn toàn không quan trọng, độ đồng thuận giám khảo và số
+lỗi API. Artifact report giữ kết quả của cả 50 case để audit từng false
+positive/false negative.

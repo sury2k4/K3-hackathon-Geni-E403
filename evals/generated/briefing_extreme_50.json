@@ -1,0 +1,2662 @@
+{
+  "generated_at": "2026-07-30T09:56:46.228179+00:00",
+  "model": "gpt-4o-mini",
+  "cases": [
+    {
+      "case_id": "case_01",
+      "difficulty_reason": "Có nhiều người tham gia, các tin nhắn chứa các ý kiến trái chiều và sự mâu thuẫn giữa thông tin.",
+      "messages": [
+        {
+          "message_id": "100001",
+          "author_name": "Minh",
+          "content": "Ai đã nhặt cái balo đỏ của tôi ở tầng 2? Balo của tôi có một cái nhãn màu xanh, đúng không? Ai thấy thì trả lại nhé!"
+        },
+        {
+          "message_id": "100002",
+          "author_name": "Hà",
+          "content": "Mọi người ơi, mình thấy một cái balo đỏ trên bàn học, nhưng không chắc là của ai. Có ai khẳng định nó là của bạn Minh không?"
+        },
+        {
+          "message_id": "100003",
+          "author_name": "Lan",
+          "content": "Sao không tự kiểm tra đi, Minh? Biết đâu không phải của cậu đâu? Chẳng phải cậu hay để balo ở nhà sao?"
+        },
+        {
+          "message_id": "100004",
+          "author_name": "Ngọc",
+          "content": "Mình thấy balo đó đúng màu và có nhãn xanh thật, nhưng có vẻ như nó là của ai khác, không phải Minh. Lần trước mình thấy bạn Tú cũng mang balo giống vậy!"
+        },
+        {
+          "message_id": "100005",
+          "author_name": "Tú",
+          "content": "Cái balo đỏ đó? Ủa, lỗi do bạn Minh mà đâu có ai nhặt đâu, chỉ là cậu ấy không nhớ thôi!"
+        },
+        {
+          "message_id": "100006",
+          "author_name": "Nam",
+          "content": "Thôi mọi người đừng tranh cãi nữa, nếu là của Minh thì hãy để cậu ấy xác nhận lại rõ ràng đi. Còn không thì coi như là… balo lạc!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "150001",
+          "item_type": "lost_item",
+          "title": "Đã mất balo đỏ",
+          "summary": "Minh thông báo về việc mất balo đỏ tại tầng 2.",
+          "author_name": "Minh"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "100001",
+          "item_type": "lost_item",
+          "related_source_ids": [
+            "100002",
+            "100004",
+            "100005"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_02",
+      "difficulty_reason": "Nhiều ý kiến khác nhau về việc ai đã nhặt đồ và sự không đồng nhất trong suy nghĩ của mọi người.",
+      "messages": [
+        {
+          "message_id": "200001",
+          "author_name": "Linh",
+          "content": "Có ai thấy cái áo khoác jean của mình không? Mình để ở khu vực thư viện mà giờ không thấy nữa!"
+        },
+        {
+          "message_id": "200002",
+          "author_name": "Quốc",
+          "content": "Áo khoác jean? Mình thấy mọi người mặc áo giống quyền là của Linh! Chắc là phải hỏi từng người thôi!"
+        },
+        {
+          "message_id": "200003",
+          "author_name": "Hoàng",
+          "content": "Hì hì, nếu ai nhặt được áo khoác cookie của Linh thì nên hoan nghênh bạn đó chứ nhỉ? Thời tiết lạnh mà, ai không thích đâu!"
+        },
+        {
+          "message_id": "200004",
+          "author_name": "Hương",
+          "content": "Chắc không phải áo của Linh đâu, à mà mọi người lại đồn rằng áo luôn thích đi lang thang mà!"
+        },
+        {
+          "message_id": "200005",
+          "author_name": "Hải",
+          "content": "Cái này thấy bình thường, á – chắc áo khoác cũng có ý chí tự do mà, nếu không về thì nó cũng có lý do chứ nhỉ!"
+        },
+        {
+          "message_id": "200006",
+          "author_name": "Linh",
+          "content": "Nghe mọi người nói mà buồn cười ghê! Nhưng nếu mà ai có thấy thì cứ giúp mình trả lại nhé, mình không có ý định mất áo này!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "250001",
+          "item_type": "lost_item",
+          "title": "Đã mất áo khoác jean",
+          "summary": "Linh thông báo về việc mất áo khoác jean tại thư viện.",
+          "author_name": "Linh"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "200001",
+          "item_type": "lost_item",
+          "related_source_ids": [
+            "200002",
+            "200004",
+            "200006"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_03",
+      "difficulty_reason": "Nhiều thông tin phản bác nhau và sự tranh luận giữa người tìm đồ.",
+      "messages": [
+        {
+          "message_id": "300001",
+          "author_name": "An",
+          "content": "Mình không biết chiếc xe đạp vàng của mình để đâu rồi! Ai thấy không?"
+        },
+        {
+          "message_id": "300002",
+          "author_name": "Trí",
+          "content": "Mình thấy thi thoảng có một chiếc xe đạp vàng như vậy ở gần sân bên cạnh trường đấy! Nhưng không chắc của An đâu nhé."
+        },
+        {
+          "message_id": "300003",
+          "author_name": "Trang",
+          "content": "Mọi người đừng tin Trí, chắc chắn không thể tìm được xe đạp vàng ở đó đâu! An có thể kiểm tra lại chỗ quán cà phê bên kia không?"
+        },
+        {
+          "message_id": "300004",
+          "author_name": "Hậu",
+          "content": "Đúng rồi đó, có khi An thì xe đạp bị các bạn khác nhặt hoặc là … tự đi đâu rồi!"
+        },
+        {
+          "message_id": "300005",
+          "author_name": "Tú",
+          "content": "Mình thì lại nghĩ An có thể là làm rơi xe đạp lúc nào mà không biết, chứ nhặt thì không thấy ai cả!"
+        },
+        {
+          "message_id": "300006",
+          "author_name": "An",
+          "content": "Cảm ơn mọi người, hy vọng tìm lại được! Biết đâu chiếc xe có chân và tự đi đâu mất rồi!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "350001",
+          "item_type": "lost_item",
+          "title": "Đã mất xe đạp vàng",
+          "summary": "An thông báo về việc mất xe đạp vàng.",
+          "author_name": "An"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "300001",
+          "item_type": "lost_item",
+          "related_source_ids": [
+            "300002",
+            "300003",
+            "300006"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_04",
+      "difficulty_reason": "Sự giải thích và phủ định về việc một trong các người tham gia nói sai thông tin về đồ đạc.",
+      "messages": [
+        {
+          "message_id": "400001",
+          "author_name": "Vân",
+          "content": "Có ai thấy ví da màu nâu của mình không? Mình để ở dự tiệc hôm qua mà giờ không thấy đâu!"
+        },
+        {
+          "message_id": "400002",
+          "author_name": "Kiên",
+          "content": "Ví da màu nâu? Chắc chắn không phải của mình đâu! Hôm qua mình chỉ cầm cái kính mà thôi!"
+        },
+        {
+          "message_id": "400003",
+          "author_name": "Thảo",
+          "content": "Hay là Vân đã để quên ở nhà? Không thì tại sao lại không thấy nhỉ?"
+        },
+        {
+          "message_id": "400004",
+          "author_name": "Hoàng",
+          "content": "Hì, chả nhẽ ví da cũng đã tự tìm bạn mới rồi sao? Tội nghiệp quá, ví cũng cần yêu thương mà!"
+        },
+        {
+          "message_id": "400005",
+          "author_name": "Vân",
+          "content": "Haha, Vân sẽ không để bị bỏ rơi đâu! Nhưng nếu bạn nào có thấy thì cứ báo nhé!"
+        },
+        {
+          "message_id": "400006",
+          "author_name": "Đức",
+          "content": "Ôi, mấy bạn ơi, để mình kiểm tra lại xem có thấy cái ví nào không nha!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "450001",
+          "item_type": "lost_item",
+          "title": "Đã mất ví da màu nâu",
+          "summary": "Vân thông báo về việc mất ví da màu nâu.",
+          "author_name": "Vân"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "400001",
+          "item_type": "lost_item",
+          "related_source_ids": [
+            "400002",
+            "400003",
+            "400004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_05",
+      "difficulty_reason": "Sự hiểu lầm giữa các thành viên về việc ai đã nhặt đồ và sự phủ định thông tin.",
+      "messages": [
+        {
+          "message_id": "500001",
+          "author_name": "Tâm",
+          "content": "Mình để chiếc mũ màu xanh ở đâu đó mà giờ không tìm thấy. Ai nhặt không?"
+        },
+        {
+          "message_id": "500002",
+          "author_name": "Duy",
+          "content": "Có khi nào Tâm đã để ở nhà không? Thấy cậu không đeo nó lâu rồi!"
+        },
+        {
+          "message_id": "500003",
+          "author_name": "Linh",
+          "content": "Không, không, chắc chắn cái mũ xanh mà mình thấy ở gần cửa ra vào hôm qua là của Tâm mà!"
+        },
+        {
+          "message_id": "500004",
+          "author_name": "Hòa",
+          "content": "Thực ra, Tâm để mũ ở đâu đó, mà mọi người tranh nhau nhặt  hay chỉ cầm giúp thôi!"
+        },
+        {
+          "message_id": "500005",
+          "author_name": "Hạnh",
+          "content": "Haha, biết đâu mũ cũng đang ủng hộ cho phong trào ‘mũ tự do’ nhỉ, nên nó đến để thăm bạn mới!"
+        },
+        {
+          "message_id": "500006",
+          "author_name": "Tâm",
+          "content": "Thực sự không biết đâu. Nếu ai thấy trả lại cho mình đi! Mũ nó hơi lạc quan mà, hi vọng tìm được."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "550001",
+          "item_type": "lost_item",
+          "title": "Đã mất mũ xanh",
+          "summary": "Tâm thông báo về việc mất mũ xanh.",
+          "author_name": "Tâm"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "500001",
+          "item_type": "lost_item",
+          "related_source_ids": [
+            "500002",
+            "500003",
+            "500004",
+            "500006"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_06",
+      "difficulty_reason": "Kịch bản chứa nhiều tình huống tranh luận và điều thú vị nhưng không có thông tin mới.",
+      "messages": [
+        {
+          "message_id": "600001",
+          "author_name": "Hoàng",
+          "content": "Ê mọi người, hôm qua có ai thấy cái balo màu xanh của tớ không? Tìm hoài mà không ra."
+        },
+        {
+          "message_id": "600002",
+          "author_name": "Lan",
+          "content": "Trời ơi, balo của mày đẹp thật đó, nhưng không thấy nha. Mà cho ai mượn rồi mày nhớ không?"
+        },
+        {
+          "message_id": "600003",
+          "author_name": "Nam",
+          "content": "Balo của Hoàng á? Chắc chắn không phải của tao, tao chỉ mượn cái máy tính mà thôi!"
+        },
+        {
+          "message_id": "600004",
+          "author_name": "Hương",
+          "content": "Chắc là có người nhặt rồi, nhưng mà ai mà lại nhặt cái balo xấu như vậy chứ? Haha!"
+        },
+        {
+          "message_id": "600005",
+          "author_name": "Khánh",
+          "content": "Mấy cái balo rẻ tiền bây giờ hay bị mất lắm, mày yên tâm đi, chắc chỉ là có người mượn rồi quên trả thôi."
+        },
+        {
+          "message_id": "600006",
+          "author_name": "Thảo",
+          "content": "Nghe mấy người nói như vậy mà không nhức đầu à? Balo mày mà có cái giá trị thì lại khác chứ! Hahaha."
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_07",
+      "difficulty_reason": "Kịch bản có nhiều thông tin tiêu cực và mâu thuẫn nhưng không đưa ra bất kỳ sự kiện mới nào.",
+      "messages": [
+        {
+          "message_id": "700001",
+          "author_name": "Minh",
+          "content": "Tao nhặt được cái áo khoác mà không thấy ai tìm, có ai mất áo không? "
+        },
+        {
+          "message_id": "700002",
+          "author_name": "Việt",
+          "content": "Chắc không ai tìm đâu, áo khoác xấu như vậy cơ mà!"
+        },
+        {
+          "message_id": "700003",
+          "author_name": "Phương",
+          "content": "Đúng rồi đó, áo khoác mà còn có vết bẩn thì ai mà muốn nhận?! Haha."
+        },
+        {
+          "message_id": "700004",
+          "author_name": "Đức",
+          "content": "Cảm giác mấy cái áo khoác nhặt được thì không ai quan tâm, thấy thì thấy nhưng mà không nghĩ là của ai cả."
+        },
+        {
+          "message_id": "700005",
+          "author_name": "Quỳnh",
+          "content": "Kiểu gì mà cũng bị mất, rồi lại nhặt, lộn xộn hết cả lên! Ai biết chứ!?"
+        },
+        {
+          "message_id": "700006",
+          "author_name": "Sơn",
+          "content": "Đi tìm áo của mình thì còn tốn thời gian hơn, mấy cái này chả có giá trị gì."
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_08",
+      "difficulty_reason": "Đầy rẫy vô số sự giả định và tranh cãi nhưng không có thông tin tích cực nào được đưa ra.",
+      "messages": [
+        {
+          "message_id": "800001",
+          "author_name": "Châu",
+          "content": "Mọi người, có ai thấy sen đá của mình không? Để ngay bàn mà giờ không thấy đâu."
+        },
+        {
+          "message_id": "800002",
+          "author_name": "Tài",
+          "content": "Có khi nào ai cướp sen đá của mày không? Bởi vì nhìn cũng thấy thú vị đó!"
+        },
+        {
+          "message_id": "800003",
+          "author_name": "Linh",
+          "content": "Chắc là mày quên để ở đâu khác thôi, sen đá nhìn chỉ như đồ chơi vậy mà!"
+        },
+        {
+          "message_id": "800004",
+          "author_name": "Đạt",
+          "content": "Nghe nói sen đá mày đem cho ai mượn mày không nhớ hả? Coi chừng nó đang chết vì nắng đó!"
+        },
+        {
+          "message_id": "800005",
+          "author_name": "Như",
+          "content": "Để mấy cái sen đá đó một chỗ không ai thèm nhìn tới, ai hứng làm gì!"
+        },
+        {
+          "message_id": "800006",
+          "author_name": "Kiên",
+          "content": "Dẹp đi, không ai thèm mà đi tìm sen đá của mày đâu!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_09",
+      "difficulty_reason": "Có nhiều lẫn lộn giữa thông tin và đùa giỡn, vẫn không có tin tức hữu ích nào mới xuất hiện.",
+      "messages": [
+        {
+          "message_id": "900001",
+          "author_name": "Bình",
+          "content": "Tao mới mất cái ví, mà giấy tờ bên trong thì quan trọng lắm luôn. Ai thấy không?"
+        },
+        {
+          "message_id": "900002",
+          "author_name": "Tiến",
+          "content": "OMG! Chắc ví của mày biến xuống dưới đất rồi! Ai mà dám nhặt chứ."
+        },
+        {
+          "message_id": "900003",
+          "author_name": "Lan",
+          "content": "Nếu mà mày làm mất ở quán cà phê thì chắc ngon lành đang ở với mấy người phục vụ rồi."
+        },
+        {
+          "message_id": "900004",
+          "author_name": "Hùng",
+          "content": "Hay là đi làm từ thiện gợi ý cho ai đó đi ăn quần áo cũ đi!"
+        },
+        {
+          "message_id": "900005",
+          "author_name": "Vân",
+          "content": "Dẹp đi, ví của mày chỉ là món hàng vô giá trị mà ai không muốn nhặt đâu!"
+        },
+        {
+          "message_id": "900006",
+          "author_name": "Ngân",
+          "content": "Chắc chắn có người nhặt và không thèm trả đâu! Chả đứa nào tốt bụng hết!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_10",
+      "difficulty_reason": "Thảo luận mấy tình huống châm biếm và phi lý nhưng không dẫn đến thông tin mới nào hay tích cực hơn.",
+      "messages": [
+        {
+          "message_id": "1000001",
+          "author_name": "Lê",
+          "content": "Có ai thấy cái headphone của tao không? Tao nhớ để đây mà bây giờ nó đi đâu mất!"
+        },
+        {
+          "message_id": "1000002",
+          "author_name": "Hải",
+          "content": "Chắc lại có ai cắm vào laptop của mình rồi hả? Mọi người giữ lại cho đứa nào mà mình không nhớ rõ!"
+        },
+        {
+          "message_id": "1000003",
+          "author_name": "Trúc",
+          "content": "Tao không thấy, ai thèm tới cái headphone xài cũ đó chứ! Haha."
+        },
+        {
+          "message_id": "1000004",
+          "author_name": "Khang",
+          "content": "Có khi nào mày bỏ quên rồi lại đang ở nhà không?"
+        },
+        {
+          "message_id": "1000005",
+          "author_name": "Bích",
+          "content": "Nếu cứ để đâu đó rồi không tìm, tao cá mày cũng không tìm được đâu! Hahaha."
+        },
+        {
+          "message_id": "1000006",
+          "author_name": "Duy",
+          "content": "Headphone của mày chẳng được gì đâu! Dẹp cái vụ mất này đi!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_11",
+      "difficulty_reason": "Sử dụng nhiều slang và mâu thuẫn trong thông tin.",
+      "messages": [
+        {
+          "message_id": "1100001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Này cả nhà, mình có chuyện cần nói. Cái deadline nộp báo cáo là khi nào nhỉ? Mình nhớ là thứ 6 tuần này, đúng không? Tại hôm qua mình xem lại thì thấy có thông tin mới trên nhóm là có thể hoãn lại thời gian đó. Ai có biết chi tiết không?"
+        },
+        {
+          "message_id": "1100002",
+          "author_name": "Trần Thị B",
+          "content": "Ai bảo hoãn chi vậy? Mình thấy hôm qua có ai nói là deadline vẫn là thứ 6. Có trích dẫn từ admin nữa, cụ thể là:\n\"Nhớ nộp trước 17h ngày thứ 6 nhé!\" Mà sao giờ tự dưng lại đổi thành gì đó khác?"
+        },
+        {
+          "message_id": "1100003",
+          "author_name": "Nguyễn Văn C",
+          "content": "Mình cũng nghĩ là không hoãn đâu, nhưng mà nếu có thay đổi thì thông báo nhanh đi chứ! Không đợi tới phút cuối mới thấy quyết định mới."
+        },
+        {
+          "message_id": "1100004",
+          "author_name": "Nguyễn A",
+          "content": "Mình thấy có một số bạn kêu là báo cáo chưa xong, nhưng mà nếu có thông tin mới, bọn mình nên biết ngay! Hôm qua mình cũng thấy cái quote đó, nhưng mà không chắc lắm. Ai có thể xác nhận không?"
+        },
+        {
+          "message_id": "1100005",
+          "author_name": "Lê Thị D",
+          "content": "Mình nghĩ chắc vẫn như cũ thôi, các bạn an tâm. Phải chi mà deadline hoãn lại thì tốt nhỉ, như những lần trước."
+        },
+        {
+          "message_id": "1100006",
+          "author_name": "Trần Thị B",
+          "content": "Đúng rồi, biết đâu lại có cơ hội! Nhưng bây giờ hiểu lúc nào là cần gửi báo cáo cũng vẫn quan trọng. Chủ nhật mình sẽ có một cuộc gặp online để bàn thêm. Nè, có ai không tham gia?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1150001",
+          "item_type": "deadline",
+          "title": "Nộp báo cáo",
+          "summary": "Deadline nộp báo cáo sẽ vào 17h ngày thứ 6 tuần này.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_001",
+          "category": "báo cáo",
+          "title": "Nộp báo cáo",
+          "due_at": "2023-10-06T17:00:00Z",
+          "status": "active"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "1100004",
+          "item_type": "deadline",
+          "related_source_ids": [
+            "1100001",
+            "1100002"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_12",
+      "difficulty_reason": "Thông tin mâu thuẫn và có nhiều ý kiến trái chiều.",
+      "messages": [
+        {
+          "message_id": "1200001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Có ai thấy thông báo về deadline mới không? Hình như có tin là sẽ hoãn lại thêm hai ngày gì đó. Nhưng mà mình không chắc nữa, tại chợt nhìn thấy một cái quote cũ, trong đó ghi là:\n\"Báo cáo phải nộp đúng hạn không thì tội lỗi lắm!\""
+        },
+        {
+          "message_id": "1200002",
+          "author_name": "Trần Thị B",
+          "content": "Ai bảo hoãn vậy? Mình còn nghe tin là thứ 6 thứ này vẫn là thời gian cuối cùng đấy, ai cũng phải cố lên thôi!"
+        },
+        {
+          "message_id": "1200003",
+          "author_name": "Nguyễn Văn C",
+          "content": "Nhưng mà mọi người có nhớ không, admin từng nói là: \"Nếu cần thiết, thời gian có thể thay đổi.\" - nhưng chưa rõ là khi nào."
+        },
+        {
+          "message_id": "1200004",
+          "author_name": "Nguyễn A",
+          "content": "Thôi kệ đi, đông người không biết, tốt nhất là mình cứ làm các phần ra cho chắc mà nộp. Dù gì deadline thì vẫn là deadline."
+        },
+        {
+          "message_id": "1200005",
+          "author_name": "Lê Thị D",
+          "content": "Thật sự mình không biết là có hoãn hay không nữa, chắc ngày mai có thông báo đó. Hôm qua thấy có bạn nhắc đến cái quote cũ, mà chả ai đáp lại."
+        },
+        {
+          "message_id": "1200006",
+          "author_name": "Thái Xuân H",
+          "content": "Mình mong cái deadline này không thay đổi đâu, nếu không xong không kịp tổ chức!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1250001",
+          "item_type": "deadline",
+          "title": "Nộp báo cáo",
+          "summary": "Deadline nộp báo cáo vẫn là thứ 6 tuần này.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_002",
+          "category": "báo cáo",
+          "title": "Nộp báo cáo",
+          "due_at": "2023-10-06T17:00:00Z",
+          "status": "active"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "1200003",
+          "item_type": "deadline",
+          "related_source_ids": [
+            "1200001",
+            "1200004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_13",
+      "difficulty_reason": "Thảo luận hỗn loạn và ý kiến cá nhân trái ngược nhau.",
+      "messages": [
+        {
+          "message_id": "1300001",
+          "author_name": "Trần Ánh V",
+          "content": "Chào mọi người! Có ai nghe tin gì mới bên phía admin không? Mình nghe nói là deadline sắp tới có thể sẽ được gia hạn. Liệu điều đó có đúng không nhỉ?"
+        },
+        {
+          "message_id": "1300002",
+          "author_name": "Nguyễn Văn A",
+          "content": "Hôm qua mình thấy có một câu từ admin: \"Tối 6, tất cả hồ sơ phải nộp.\" Mà giờ đồn là có tin hoãn!"
+        },
+        {
+          "message_id": "1300003",
+          "author_name": "Thái Xuân H",
+          "content": "Chắc chắn đúng rồi, đúng không mọi người? Thế mà cuối ngày inbox lại thấy thông báo: \"Nếu có sự thay đổi, chúng tôi sẽ thông báo ngay lập tức!\""
+        },
+        {
+          "message_id": "1300004",
+          "author_name": "Trần Thị B",
+          "content": "Mình cũng không rõ nữa, nhưng mà khi nào có thông tin mới thì không biết admin có gửi trên nhóm hay không."
+        },
+        {
+          "message_id": "1300005",
+          "author_name": "Nguyễn A",
+          "content": "Cứ để cho admin quyết, chờ xem sao. Hôm trước có một bạn đã bình luận trong nhóm hồi tháng trước về cái deadline này, là sẽ không thay đổi gì!"
+        },
+        {
+          "message_id": "1300006",
+          "author_name": "Nguyễn Văn A",
+          "content": "Hy vọng không hoãn đâu nha, deadline rồi mà cứ lỡ là sẽ không kịp!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1350001",
+          "item_type": "deadline",
+          "title": "Nộp hồ sơ",
+          "summary": "Deadline nộp hồ sơ là tối 6.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_003",
+          "category": "hồ sơ",
+          "title": "Nộp hồ sơ",
+          "due_at": "2023-10-06T20:00:00Z",
+          "status": "active"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "1300002",
+          "item_type": "deadline",
+          "related_source_ids": [
+            "1300001",
+            "1300003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_14",
+      "difficulty_reason": "Tranh cãi giữa các thành viên và thông tin nhiễu.",
+      "messages": [
+        {
+          "message_id": "1400001",
+          "author_name": "Nguyễn A",
+          "content": "Chị em ơi, có ai thấy cái thông báo mới nhất không? Thấy mấy bạn đang đồn là deadline sắp phải nộp lại sẽ được gia hạn, nhưng không rõ có phải thật không nhỉ?"
+        },
+        {
+          "message_id": "1400002",
+          "author_name": "Trần Thị B",
+          "content": "Thấy có ai nói chùm chùm trên mạng kìa, xác nhận thử đi! Mình nhớ rõ là có quote cũ: \"Tối 6 là phải nộp!\" - kêu hoãn thì đừng!"
+        },
+        {
+          "message_id": "1400003",
+          "author_name": "Nguyễn Văn A",
+          "content": "Như hôm trước có trao đổi, deadline thì phải đúng hạn, ai mà có thắc mắc thì hỏi admin đi. Đùa cũng không có, nếu mà hoãn thiệt thì ai cũng lo."
+        },
+        {
+          "message_id": "1400004",
+          "author_name": "Thái Xuân H",
+          "content": "Thôi kệ đi, mình thấy dùng cách nào để làm nủa cũng được, quan trọng là nộp thôi! Ai mà hết hạn là méo mặt."
+        },
+        {
+          "message_id": "1400005",
+          "author_name": "Nguyễn A",
+          "content": "Nhưng mà mình cũng nghe tin là có người inbox admin hỏi, mà nhận được trả lời cũng mập mờ luôn!"
+        },
+        {
+          "message_id": "1400006",
+          "author_name": "Trần Thị B",
+          "content": "Yêu cầu admin xác nhận kìa, chứ không thì cứ loay hoay mãi, điên thật!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1450001",
+          "item_type": "deadline",
+          "title": "Nộp hồ sơ",
+          "summary": "Deadline nộp hồ sơ sẽ là tối 6, không hoãn.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_004",
+          "category": "hồ sơ",
+          "title": "Nộp hồ sơ",
+          "due_at": "2023-10-06T20:00:00Z",
+          "status": "active"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "1400002",
+          "item_type": "deadline",
+          "related_source_ids": [
+            "1400001",
+            "1400003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_15",
+      "difficulty_reason": "Tương tác giữa các thành viên và nhiều quan điểm mâu thuẫn.",
+      "messages": [
+        {
+          "message_id": "1500001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Chào nhóm, có ai thấy thông báo mới về deadline không? Mình nghe nói có thể hoãn lại thêm một tuần. Nhưng hôm trước có bạn đã nói:\n\"Cái deadline dễ gì mà hoãn!\""
+        },
+        {
+          "message_id": "1500002",
+          "author_name": "Lê Thị D",
+          "content": "Ờ, đúng rồi, mình cũng nghe thông tin đại loại như vậy. Tuy nhiên đến giờ mình vẫn chưa rõ có tin nào rõ ràng từ admin không."
+        },
+        {
+          "message_id": "1500003",
+          "author_name": "Nguyễn A",
+          "content": "Mình không biết sao nhưng mà cứ nộp sớm đi, không ham hoãn nữa!"
+        },
+        {
+          "message_id": "1500004",
+          "author_name": "Thái Xuân H",
+          "content": "Theo mình biết thì cuôc họp sẽ được tổ chức vào cuối tuần này, đúng là đã có ai kêu về cái thông báo này rồi."
+        },
+        {
+          "message_id": "1500005",
+          "author_name": "Trần Thị B",
+          "content": "Nhưng rồi hôm trước mình xem thấy ai đó đã quote admin trên nhóm rằng:\n\"Chúng ta sẽ không hoãn đâu, nộp đúng thời hạn!\""
+        },
+        {
+          "message_id": "1500006",
+          "author_name": "Nguyễn Văn A",
+          "content": "Hè, căng quá à, giờ không biết thiệt hay giả nữa. Mình thấy rối quá! Ai cũng hoài nghi không biết có hoãn hay không."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1550001",
+          "item_type": "deadline",
+          "title": "Nộp hồ sơ",
+          "summary": "Nộp hồ sơ đúng hạn, không hoãn.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_005",
+          "category": "hồ sơ",
+          "title": "Nộp hồ sơ",
+          "due_at": "2023-10-06T20:00:00Z",
+          "status": "active"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "1500005",
+          "item_type": "deadline",
+          "related_source_ids": [
+            "1500001",
+            "1500002"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_16",
+      "difficulty_reason": "Sử dụng nhiều slang và giả định phức tạp.",
+      "messages": [
+        {
+          "message_id": "1600001",
+          "author_name": "Hải",
+          "content": "Chẳng hiểu sao deadline cho báo cáo lại có vẻ bị hoãn lại, như quote của Tùng hồi tháng trước \"Thời hạn vẫn giữ nguyên nha mọi người\" mà giờ thì ai cũng bảo \"khó lắm\"."
+        },
+        {
+          "message_id": "1600002",
+          "author_name": "Mai",
+          "content": "Nhưng mà cũng có tin đồn là cuối tháng này sẽ có thông báo, thật ra mình thấy cũng không tin lắm đâu, như lần trước ấy."
+        },
+        {
+          "message_id": "1600003",
+          "author_name": "Nam",
+          "content": "Đúng rồi, lần trước cũng bảo có tin mới mà cuối cùng chỉ là một thông báo cũ thôi."
+        },
+        {
+          "message_id": "1600004",
+          "author_name": "Huy",
+          "content": "Nghe nói deadline đã được dời rồi, nhưng hàng ngày vẫn không thấy thông báo chính thức nào cả."
+        },
+        {
+          "message_id": "1600005",
+          "author_name": "Lan",
+          "content": "Thế thì có nghĩa là từ giờ đến cuối tháng vẫn cứ như cũ hả? Mà sao lại không ai lên tiếng nhỉ?"
+        },
+        {
+          "message_id": "1600006",
+          "author_name": "Tùng",
+          "content": "Mà mọi người ơi, việc gì cũng có tính khả thi hết, chứ cứ ngồi đoán thì không đi đến đâu cả."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1650001",
+          "item_type": "announcement",
+          "title": "Thông báo deadline mới",
+          "summary": "Thời hạn báo cáo được cập nhật.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_001",
+          "category": "Học tập",
+          "title": "Báo cáo cuối kỳ",
+          "due_at": "2023-11-01T23:59:59Z",
+          "status": "pending"
+        }
+      ],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_17",
+      "difficulty_reason": "Sự xuất hiện của nhiều câu đùa và tranh cãi.",
+      "messages": [
+        {
+          "message_id": "1700001",
+          "author_name": "Phong",
+          "content": "Hôm qua tự dưng nghe tin deadline báo cáo có khi lại được hủy, thật là hoang mang quá đi!"
+        },
+        {
+          "message_id": "1700002",
+          "author_name": "Tâm",
+          "content": "Ủa mà ai bảo vậy? Mình nhớ hôm trước đã có thông báo chắc chắn đó mà."
+        },
+        {
+          "message_id": "1700003",
+          "author_name": "Khiêm",
+          "content": "Có lẽ chỉ là tin đồn thôi, chưa thấy ai xác nhận chuyện đó cả."
+        },
+        {
+          "message_id": "1700004",
+          "author_name": "Bích",
+          "content": "Chắc chắn luôn! Chả nhẽ lại tin mấy tin vớ vẩn đó, hết sức vô lý!"
+        },
+        {
+          "message_id": "1700005",
+          "author_name": "Mai",
+          "content": "Mình thấy chatter trong nhóm toàn đồn thổi, không có gì rõ ràng đâu."
+        },
+        {
+          "message_id": "1700006",
+          "author_name": "Hải",
+          "content": "Chúng ta cần thông tin cụ thể, không thể chỉ dựa vào tin vịt như vậy được."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1750001",
+          "item_type": "announcement",
+          "title": "Thông báo hủy deadline",
+          "summary": "Một số nguồn tin cho rằng deadline có thể không còn.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_002",
+          "category": "Học tập",
+          "title": "Báo cáo giữa kỳ",
+          "due_at": "2023-10-15T23:59:59Z",
+          "status": "pending"
+        }
+      ],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_18",
+      "difficulty_reason": "Sử dụng nhiều câu hỏi tu từ và chửi bới nhẹ nhàng.",
+      "messages": [
+        {
+          "message_id": "1800001",
+          "author_name": "Phương",
+          "content": "Mọi người ơi, có ai thấy lạ không? Mới tuần trước đã bảo tháng này không có deadline mới mà giờ lại nghe tin ngược lại."
+        },
+        {
+          "message_id": "1800002",
+          "author_name": "Đức",
+          "content": "Đúng là không có logic nào cả luôn, ai mà tin nổi cái công ty này nữa."
+        },
+        {
+          "message_id": "1800003",
+          "author_name": "Huy",
+          "content": "Chắc lại có ai đó nhầm lẫn hoặc cố tình tẩy chay thông tin."
+        },
+        {
+          "message_id": "1800004",
+          "author_name": "Mai",
+          "content": "Thật sự không thích kiểu thông báo khó hiểu như vậy, làm mình cảm thấy như đang bị lừa."
+        },
+        {
+          "message_id": "1800005",
+          "author_name": "Lan",
+          "content": "Mày có quyền không thích nhưng cũng phải chấp nhận sự thật là như vậy."
+        },
+        {
+          "message_id": "1800006",
+          "author_name": "Nam",
+          "content": "Nói gì thì nói, mấy mươi ngày này chỉ có một sự thật, chưa có thông báo nào cả!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1850001",
+          "item_type": "announcement",
+          "title": "Thông báo về deadline",
+          "summary": "Mọi thông báo đều không thay đổi.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_003",
+          "category": "Học tập",
+          "title": "Đồ án cuối kỳ",
+          "due_at": "2023-12-01T23:59:59Z",
+          "status": "pending"
+        }
+      ],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_19",
+      "difficulty_reason": "Sự xuất hiện của nhiều slang và thông tin sai lệch.",
+      "messages": [
+        {
+          "message_id": "1900001",
+          "author_name": "Tùng",
+          "content": "Cái chuyện deadline báo cáo đã còn được dời mà heo lại khăng khăng là vẫn như cũ, thật phi lý"
+        },
+        {
+          "message_id": "1900002",
+          "author_name": "Bình",
+          "content": "Chả nhẽ Sếp không nói gì? Hay chỉ là đang giỡn nhau chơi?"
+        },
+        {
+          "message_id": "1900003",
+          "author_name": "Thu",
+          "content": "Chả ai dám chắc điều gì cả, nhưng tin đồn đang ngày một lan rộng."
+        },
+        {
+          "message_id": "1900004",
+          "author_name": "Linh",
+          "content": "Nghe thuyết âm mưu là cũng dở, khó tin ở cuộc sống này luôn."
+        },
+        {
+          "message_id": "1900005",
+          "author_name": "Cường",
+          "content": "Nếu có ai nói gì khác trước giờ chắc mình sẽ xem lại, chứ hiện tại tất cả đều như cũ."
+        },
+        {
+          "message_id": "1900006",
+          "author_name": "Hải",
+          "content": "Thực sự thì mọi người đang chỉ ngồi con mà không có ai chủ động thông báo đúng không?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "1950001",
+          "item_type": "announcement",
+          "title": "Thông báo về deadline mới",
+          "summary": "Không có thay đổi nào về deadline cả.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_004",
+          "category": "Học tập",
+          "title": "Báo cáo giữa kỳ",
+          "due_at": "2023-10-15T23:59:59Z",
+          "status": "pending"
+        }
+      ],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_20",
+      "difficulty_reason": "Sự xuất hiện của nhiều câu hỏi tu từ và nhận xét phản cảm.",
+      "messages": [
+        {
+          "message_id": "2000001",
+          "author_name": "Ngọc",
+          "content": "Mọi người có thấy thông báo thật nhảm nhí không? Đã có bài báo cáo phải làm mà giờ vẫn chỉ nghe tin cũ."
+        },
+        {
+          "message_id": "2000002",
+          "author_name": "Đức",
+          "content": "Tôi chả thấy gì gọi là mới cả, có ai khác không?"
+        },
+        {
+          "message_id": "2000003",
+          "author_name": "Huy",
+          "content": "Mình đã không còn ngạc nhiên nữa, rốt cuộc cũng chẳng có thông tin gì thông báo mới."
+        },
+        {
+          "message_id": "2000004",
+          "author_name": "Phương",
+          "content": "Nói chung là đúng như mọi lần, toàn là thông báo mây mưa, chả rõ ràng gì cả."
+        },
+        {
+          "message_id": "2000005",
+          "author_name": "Tùng",
+          "content": "Ai mà không biết thuyết âm mưu này, nếu không có gì mới thì thôi!"
+        },
+        {
+          "message_id": "2000006",
+          "author_name": "Mai",
+          "content": "Mỗi lần như thế này đều làm mình cảm thấy bị lừa đảo thật sự."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2050001",
+          "item_type": "announcement",
+          "title": "Thông báo mới về deadline",
+          "summary": "Không có gì thay đổi ở deadline, vẫn như vậy.",
+          "author_name": "Admin"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_005",
+          "category": "Học tập",
+          "title": "Báo cáo cuối kỳ",
+          "due_at": "2023-11-01T23:59:59Z",
+          "status": "pending"
+        }
+      ],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_21",
+      "difficulty_reason": "Chứa tranh luận về quyết định đổi phòng nhưng không nhắc rõ địa điểm mới.",
+      "messages": [
+        {
+          "message_id": "2100001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Mọi người ơi, mình nghe nói đổi phòng cho buổi họp sắp tới, không phải phòng học cũ, mà là chuyển về quán cà phê bên cạnh. Ai biết cụ thể có chính xác không?"
+        },
+        {
+          "message_id": "2100002",
+          "author_name": "Lê Thị B",
+          "content": "Đúng rồi, nghe nói là đổi sang quán đó, không phải là phòng học như trước đâu. Nhưng mà có chắc là cà phê Starbuck không nhỉ?"
+        },
+        {
+          "message_id": "2100003",
+          "author_name": "Trần Văn C",
+          "content": "Hình như không phải Starbuck đâu, có ai biết chỗ đó tên gì không? Mình nhớ là có chỗ khác họp ở phường nữa."
+        },
+        {
+          "message_id": "2100004",
+          "author_name": "Nguyễn Văn A",
+          "content": "Có đúng là mà chúng ta cần phải lên lịch lại không nhỉ? Bây giờ mình không biết có ai nhắc đến buổi cà phê này chưa."
+        },
+        {
+          "message_id": "2100005",
+          "author_name": "Lê Thị B",
+          "content": "Thật ra mình nghe nói buổi họp vẫn giữ nguyên nhưng chỉ là chỗ ngồi thôi. Điện thoại có thông báo hủy mà không hiểu sao."
+        },
+        {
+          "message_id": "2100006",
+          "author_name": "Trần Văn C",
+          "content": "Nãy giờ mọi người bàn quá, không biết cụ thể quyết định ra sao. Ai chốt lại cho mình cái địa chỉ được không?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2150001",
+          "item_type": "room_change",
+          "title": "Đổi địa điểm cho buổi họp",
+          "summary": "Chuyển từ phòng học sang quán cà phê mới.",
+          "author_name": "Nguyễn Văn A"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "2100001",
+          "item_type": "room_change",
+          "related_source_ids": [
+            "2100002",
+            "2100003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_22",
+      "difficulty_reason": "Có một số ngữ pháp không chính xác và từ ngữ không chuẩn.",
+      "messages": [
+        {
+          "message_id": "2200001",
+          "author_name": "Nguyễn Văn D",
+          "content": "Mọi người ơi, biết tin gì chưa? Hủy buổi học ở phòng 101 vì lý do gì không biết, lại chuyển sang buổi tối ở chỗ hẹn ngoài trời kìa."
+        },
+        {
+          "message_id": "2200002",
+          "author_name": "Trần Thị E",
+          "content": "Ủa, sao tự dưng hủy vậy ta? Chỗ ngoài trời nghe vui nhưng không lẽ thật sự chuyển chỗ luôn à?"
+        },
+        {
+          "message_id": "2200003",
+          "author_name": "Nguyễn Văn D",
+          "content": "Mình nghĩ nên nghe theo ý người tổ chức, có thể họ thấy hẹn ngoài trời thoáng mát hơn hay sao đó."
+        },
+        {
+          "message_id": "2200004",
+          "author_name": "Lê Thị F",
+          "content": "Mình thấy cũng thú vị mà, không lẽ ngồi vô phòng cũ ngáp ngắn ngáp dài, cũng làm mát hơn."
+        },
+        {
+          "message_id": "2200005",
+          "author_name": "Trần Thị E",
+          "content": "Nhưng mà có ai xác nhận cái địa chỉ cụ thể không nhỉ? Hay chỉ là hẹn ngoài trời vô chỗ bãi cỏ thôi?"
+        },
+        {
+          "message_id": "2200006",
+          "author_name": "Nguyễn Văn D",
+          "content": "Tối nay có em N làm văn nghệ nữa, nên có lẽ không thể bỏ qua buổi gặp gỡ này rồi."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2250001",
+          "item_type": "session_cancel",
+          "title": "Hủy buổi học phòng 101",
+          "summary": "Chuyển sang địa điểm buổi tối ngoài trời.",
+          "author_name": "Nguyễn Văn D"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "2200001",
+          "item_type": "session_cancel",
+          "related_source_ids": [
+            "2200002",
+            "2200003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_23",
+      "difficulty_reason": "Các tin nhắn bao gồm nhiều câu hỏi và nhiều giả định khác nhau.",
+      "messages": [
+        {
+          "message_id": "2300001",
+          "author_name": "Trần Văn G",
+          "content": "Chúng ta có chắc là đã hủy buổi họp tại nhà hàng không? Nó nghe kiểu kì cục ghê."
+        },
+        {
+          "message_id": "2300002",
+          "author_name": "Nguyễn Thị H",
+          "content": "Mình nghe khắp nơi rằng cũng có thể buổi họp đổi sang tối nay ở bar hả? Nghe kêu cool ghê."
+        },
+        {
+          "message_id": "2300003",
+          "author_name": "Trần Văn G",
+          "content": "Chắc chứ! Nhưng mà bar nào vậy, có phải cái gần nhà mình không? Thích "
+        },
+        {
+          "message_id": "2300004",
+          "author_name": "Lê Thị I",
+          "content": "Đang chờ tin tức chính thức mà. Cái chính là làm sao mình lại không có nhóm riêng để bàn về cái này nhỉ?"
+        },
+        {
+          "message_id": "2300005",
+          "author_name": "Nguyễn Thị H",
+          "content": "Mình nghĩ việc ra quán bar sẽ giúp mọi người thoải mái hơn, nhưng mà có ai xác nhận là chỗ nào chưa?"
+        },
+        {
+          "message_id": "2300006",
+          "author_name": "Trần Văn G",
+          "content": "Nói thật đây chắc phải có thông tin rõ ràng hơn chứ nhỉ? Không biết có ai chốt cho mình chưa?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2350001",
+          "item_type": "session_cancel",
+          "title": "Hủy buổi họp tại nhà hàng",
+          "summary": "Dịch chuyển sang buổi tối ở quán bar.",
+          "author_name": "Trần Văn G"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "2300001",
+          "item_type": "session_cancel",
+          "related_source_ids": [
+            "2300002",
+            "2300003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_24",
+      "difficulty_reason": "Nhiều người không đồng ý với quyết định đổi địa điểm.",
+      "messages": [
+        {
+          "message_id": "2400001",
+          "author_name": "Trần Văn J",
+          "content": "Các bạn ơi, có ai nghe tin gì chưa về buổi họp này không? Hủy buổi ở phòng họp để chuyển sang quán ăn mấy người nói."
+        },
+        {
+          "message_id": "2400002",
+          "author_name": "Nguyễn Văn K",
+          "content": "Nghe có lý, nhưng mà quán ăn nào đang nói tới vậy? Có ai xác nhận cho mình không?"
+        },
+        {
+          "message_id": "2400003",
+          "author_name": "Lê Thị L",
+          "content": "Thật sự mình không thích việc chuyển sang chỗ đó, phòng họp vẫn tiện hơn chứ?"
+        },
+        {
+          "message_id": "2400004",
+          "author_name": "Ý Thảo M",
+          "content": "Chả nhẽ mình lại phải chạy đến tận quán ăn đó? Ôi, mình không muốn gặp cảnh đó."
+        },
+        {
+          "message_id": "2400005",
+          "author_name": "Trần Văn J",
+          "content": "Còn ai biết được mai có ai đến dự buổi họp không nhỉ? Mình thấy như rất mờ mịt."
+        },
+        {
+          "message_id": "2400006",
+          "author_name": "Nguyễn Văn K",
+          "content": "Hãy nghe theo quyết định của người đứng đầu thôi, dù mình có thích hay không. Địa điểm rồi sẽ rõ mà."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2450001",
+          "item_type": "room_change",
+          "title": "Hủy buổi họp ở phòng họp",
+          "summary": "Chuyển sang quán ăn.",
+          "author_name": "Trần Văn J"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "2400001",
+          "item_type": "room_change",
+          "related_source_ids": [
+            "2400002",
+            "2400003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_25",
+      "difficulty_reason": "Có nhiều sự nhầm lẫn trong các tin nhắn về quyết định đổi nơi tổ chức.",
+      "messages": [
+        {
+          "message_id": "2500001",
+          "author_name": "Lê Thị N",
+          "content": "Nghe nói sắp tới có buổi họp sẽ không còn ở phòng học mà sẽ ghé đến thư viện thay thế, có ai ở đây nghe không?"
+        },
+        {
+          "message_id": "2500002",
+          "author_name": "Nguyễn Văn O",
+          "content": "Chuyện này nghe không hợp lý, thư viện làm sao mà tổ chức họp được? Chắc chắn là có tin nhắn không chính xác rồi."
+        },
+        {
+          "message_id": "2500003",
+          "author_name": "Lê Thị N",
+          "content": "Việc tổ chức tại thư viện có thể hơi kỳ cục, nhưng ai bảo chỗ đó hợp lý là sao? Họ sẽ không cho tổ chức ở đó cơ."
+        },
+        {
+          "message_id": "2500004",
+          "author_name": "Nguyễn Văn O",
+          "content": "Chắc chắn có thông báo nào đó sai sót, đi đến thư viện mà lại không được tổ chức chắc chẳng ai đến."
+        },
+        {
+          "message_id": "2500005",
+          "author_name": "Trần Văn P",
+          "content": "Thực sự là buổi họp sẽ có thay đổi, nhưng không rõ có phải là thư viện hay là một chỗ khác nữa."
+        },
+        {
+          "message_id": "2500006",
+          "author_name": "Lê Thị N",
+          "content": "Thực sự, mình nghe từ mấy người bạn, có thể đi đến một chỗ nào đó gần gần thư viện thôi."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2550001",
+          "item_type": "room_change",
+          "title": "Thay đổi địa điểm buổi họp",
+          "summary": "Chuyển từ phòng học sang thư viện.",
+          "author_name": "Lê Thị N"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": [
+        {
+          "source_id": "2500001",
+          "item_type": "room_change",
+          "related_source_ids": [
+            "2500002",
+            "2500003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_26",
+      "difficulty_reason": "Nhiều người tham gia có cảm xúc khác nhau, đưa ra nhiều giả định và thông tin mâu thuẫn.",
+      "messages": [
+        {
+          "message_id": "2600001",
+          "author_name": "Lan",
+          "content": "Mọi người ơi, sao chưa thấy ai thông báo về việc đổi phòng cho buổi học này nhỉ? Hồi trước có nghe nói là chuyển sang phòng 103 nhưng giờ lại không thấy ai đề cập."
+        },
+        {
+          "message_id": "2600002",
+          "author_name": "Hùng",
+          "content": "Đúng rồi đấy, hôm trước mấy đứa bảo sẽ đổi sang phòng khác nhưng không ai rõ ràng cả. Làm ơn hãy xác nhận cái đi!"
+        },
+        {
+          "message_id": "2600003",
+          "author_name": "Vy",
+          "content": "Theo mình biết thì đã hủy buổi học trên lớp mà, chuyển sang học online hẳn mà cũng không thấy thông báo chính thức nào hết."
+        },
+        {
+          "message_id": "2600004",
+          "author_name": "Quang",
+          "content": "Điều đó đúng không nhỉ? Hay có thông tin gì khác mà không biết? Chứ mình cũng chưa thấy xác nhận về địa điểm nào cả."
+        },
+        {
+          "message_id": "2600005",
+          "author_name": "Mai",
+          "content": "Có phải mọi người nhầm không? Chỗ mình trước giờ không bao giờ học ở phòng 203 đâu. Nếu chuyển thì cũng về phòng khác chứ."
+        },
+        {
+          "message_id": "2600006",
+          "author_name": "Tuấn",
+          "content": "Hay là mọi người đang đùa nhỉ? Chứ nếu hủy thì ít nhất cũng có thông báo gì đó chứ."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2650001",
+          "item_type": "room_change",
+          "title": "Đổi phòng cho buổi học",
+          "summary": "Không có thông tin rõ ràng về địa điểm mới.",
+          "author_name": "Hùng"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_27",
+      "difficulty_reason": "Sự không đồng nhất trong thông tin đã khiến một số người tức giận và không đồng tình với việc chưa có thông báo chính thức.",
+      "messages": [
+        {
+          "message_id": "2700001",
+          "author_name": "Thảo",
+          "content": "Nghe nói buổi này có thể sẽ bị hủy, mà sao đến giờ vẫn chưa có ai lên tiếng xác nhận nhỉ?"
+        },
+        {
+          "message_id": "2700002",
+          "author_name": "Nam",
+          "content": "Chắc có lỗi gì đó trong việc thông báo thôi chứ không thể nào không có ai hay được! Làm ơn đừng để mọi người chờ đợi vô ích!"
+        },
+        {
+          "message_id": "2700003",
+          "author_name": "Lan",
+          "content": "Có phải ban tổ chức đang đùa giỡn không? Việc này nghiêm túc mà sao lại không ai thấy?"
+        },
+        {
+          "message_id": "2700004",
+          "author_name": "Thái",
+          "content": "Đúng là quá khó chịu, gần đến giờ học mà không thấy thông báo gì cả. Không lẽ cứ phải đoán mò?"
+        },
+        {
+          "message_id": "2700005",
+          "author_name": "Hải",
+          "content": "Mình đã viết mail hỏi mà vẫn không thấy hồi âm gì từ ai cả. Thôi kệ, mình nghĩ buổi học không diễn ra nữa đâu."
+        },
+        {
+          "message_id": "2700006",
+          "author_name": "Kiên",
+          "content": "Rõ ràng mọi người cần thông tin hơn là cứ lao vào tranh luận thế này!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2750001",
+          "item_type": "session_cancel",
+          "title": "Hủy buổi học",
+          "summary": "Chưa có thông báo chính thức về việc hủy buổi học này.",
+          "author_name": "Thái"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_28",
+      "difficulty_reason": "Các thành viên hoang mang về tính xác thực của thông tin và đang trách móc lẫn nhau.",
+      "messages": [
+        {
+          "message_id": "2800001",
+          "author_name": "Linh",
+          "content": "Có ai thấy thông tin mới chưa? Mình nghe nói có thể sẽ chuyển sang một địa điểm khác mà không thấy ai xác nhận cả."
+        },
+        {
+          "message_id": "2800002",
+          "author_name": "An",
+          "content": "Nói thật là mình không tin lắm vào những thông tin này nữa, quá nhiều giả định!"
+        },
+        {
+          "message_id": "2800003",
+          "author_name": "Dũng",
+          "content": "Ai nói là đổi chỗ? Mấy hôm nay cứ thấy loạn lên mà không có gì rõ ràng hết."
+        },
+        {
+          "message_id": "2800004",
+          "author_name": "Phương",
+          "content": "Biết là mọi người lo lắng nhưng nếu có thông tin gì thì hãy update chính thức đi chứ!"
+        },
+        {
+          "message_id": "2800005",
+          "author_name": "Nhi",
+          "content": "Đúng đấy, nếu không có gì thì thôi, đừng khiến mọi người hoang mang nữa."
+        },
+        {
+          "message_id": "2800006",
+          "author_name": "Minh",
+          "content": "Mình chả biết tin ai nữa. Liệu có ai trong nhóm này nắm rõ không?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2850001",
+          "item_type": "announcement",
+          "title": "Thông báo hủy buổi học",
+          "summary": "Chưa có gì đảm bảo mọi người có thể học ở đâu khác.",
+          "author_name": "An"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_29",
+      "difficulty_reason": "Nhiều tiếng nói trái chiều thể hiện sự không đồng thuận và khó khăn trong việc tiếp nhận thông tin.",
+      "messages": [
+        {
+          "message_id": "2900001",
+          "author_name": "Kiệt",
+          "content": "Sao lại không có thông tin gì về buổi học nhỉ? Hủy rồi cũng không nói. Buồn ghê!"
+        },
+        {
+          "message_id": "2900002",
+          "author_name": "Thúy",
+          "content": "Thấy tâm lý nhiều người đang hoang mang, có khi phải tự tổ chức học nhóm thì thoải mái hơn."
+        },
+        {
+          "message_id": "2900003",
+          "author_name": "Tâm",
+          "content": "Hủy mà không cho ai biết thật sự rất vô lý, cảm thấy tổ chức hết sức kém!"
+        },
+        {
+          "message_id": "2900004",
+          "author_name": "Bình",
+          "content": "Mình nhớ là có thông tin gì đó về việc đổi phong học ở đâu mà không rõ nữa."
+        },
+        {
+          "message_id": "2900005",
+          "author_name": "Liên",
+          "content": "Buổi học có thay đổi không hay những thông tin gần đây là không chính xác?"
+        },
+        {
+          "message_id": "2900006",
+          "author_name": "Vũ",
+          "content": "Rõ ràng có rất nhiều thắc mắc xung quanh chuyện này mà chưa ai giải quyết cả!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "2950001",
+          "item_type": "question_needs_reply",
+          "title": "Cần làm rõ về buổi học",
+          "summary": "Hủy hay vẫn học ở chỗ khác cũng không ai biết.",
+          "author_name": "Tâm"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_30",
+      "difficulty_reason": "Sự mơ hồ và thiếu thông tin khiến mọi người bức xúc và tranh cãi.",
+      "messages": [
+        {
+          "message_id": "3000001",
+          "author_name": "Duy",
+          "content": "Mọi người ơi, có nghe tin gì về buổi học không? Lúc trước nói đổi phòng nhưng giờ không thấy ai nói gì."
+        },
+        {
+          "message_id": "3000002",
+          "author_name": "Sương",
+          "content": "Chắc anh chị phụ trách cũng quên mất rồi! Mà sao không thông báo chính thức luôn nhỉ?"
+        },
+        {
+          "message_id": "3000003",
+          "author_name": "Tú",
+          "content": "Thật sự không hiểu, có ai thấy tin gì về buổi học này không? Hay lại hủy mà không ai biết?"
+        },
+        {
+          "message_id": "3000004",
+          "author_name": "Chương",
+          "content": "Hơi vô lý khi không có thông báo gì cả, như thế này ai mà biết đường mà chuẩn bị!"
+        },
+        {
+          "message_id": "3000005",
+          "author_name": "Hoàng",
+          "content": "Thú thật là thấy không có lý do gì để tổ chức nữa cả, nếu hủy thì ít nhất phải nói để mọi người biết chứ."
+        },
+        {
+          "message_id": "3000006",
+          "author_name": "Ngọc",
+          "content": "Sao không ai trong ban quản lý đưa thông tin đúng nữa. Chỉ nghe đồn đoán thì khó sống quá!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3050001",
+          "item_type": "deadline",
+          "title": "Thời gian thông báo",
+          "summary": "Cần thông báo rõ ràng về việc hủy hay đổi địa điểm.",
+          "author_name": "Tú"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_31",
+      "difficulty_reason": "Nhiều thông tin không liên quan, dễ gây nhầm lẫn.",
+      "messages": [
+        {
+          "message_id": "3100001",
+          "author_name": "Mai Anh",
+          "content": "Chào cả nhà! Hôm nay mình đã upload một video recording từ Zoom về bài thuyết trình hôm qua. Chỗ này thật sự rất hay! Link đây nhé: [link_video]. Đừng bỏ lỡ phần giải thích của Thầy Hoàng nhé!"
+        },
+        {
+          "message_id": "3100002",
+          "author_name": "Nam",
+          "content": "Đúng rồi Mai Anh! Nhưng mà mình thấy trong mấy cái link quảng cáo kia cũng có nhiều thứ hay, mình đã thử và kết quả rất ok. Cả nhà nên xem thử. Hihi."
+        },
+        {
+          "message_id": "3100003",
+          "author_name": "Thúy",
+          "content": "Ủa Nam, cái đó là link quảng cáo mà? Không biết độ tin cậy có được không ta?"
+        },
+        {
+          "message_id": "3100004",
+          "author_name": "Tuấn",
+          "content": "Mình cũng thấy vậy, mà ai muốn rõ hơn nội dung trong video thì đợi mình chia sẻ tài liệu chi tiết nhé!"
+        },
+        {
+          "message_id": "3100005",
+          "author_name": "Mai Anh",
+          "content": "Cảm ơn Tuấn, nhưng nếu cực quá thì copy link tài liệu luôn cho mọi người nhé, đỡ phải tìm kiếm. 😄"
+        },
+        {
+          "message_id": "3100006",
+          "author_name": "Nam",
+          "content": "Đúng đó! Cái này nên chia sẻ thêm cho mọi người. Chúng ta có thể ghi chú một số điểm quan trọng từ video đó nữa!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3150001",
+          "item_type": "zoom_recording",
+          "title": "Video thuyết trình  - Bài giảng tháng 10",
+          "summary": "Video ghi lại bài thuyết trình của Thầy Hoàng về công nghệ mới.",
+          "author_name": "Mai Anh"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "dl1",
+          "category": "submission",
+          "title": "Nộp tài liệu sau bài thuyết trình",
+          "due_at": "2023-10-15",
+          "status": "ongoing"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "3100001",
+          "item_type": "new_material",
+          "related_source_ids": [
+            "3100004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_32",
+      "difficulty_reason": "Thảo luận lộn xộn giữa thông tin chính và phụ, dễ gây hiểu lầm.",
+      "messages": [
+        {
+          "message_id": "3200001",
+          "author_name": "Hà",
+          "content": "Mọi người ơi, mọi người có xem bản ghi Zoom về dự án cuối kỳ chưa? Mình thấy Thầy nói nhiều điểm thú vị đó!"
+        },
+        {
+          "message_id": "3200002",
+          "author_name": "Phúc",
+          "content": "Chị Hà, cái đó có nằm trong link này không? [link_quang_cao] Nhiều quảng cáo quá nên hơi bối rối."
+        },
+        {
+          "message_id": "3200003",
+          "author_name": "Hà",
+          "content": "Mình cũng thấy, nhưng nếu vào link chính thì sẽ thấy phần ghi hình rõ ràng! Đừng kích vào mấy cái quảng cáo đó."
+        },
+        {
+          "message_id": "3200004",
+          "author_name": "Minh",
+          "content": "Cái quảng cáo đó mình từng thấy kìa, mà có khi một số link cũng có nội dung hay đó."
+        },
+        {
+          "message_id": "3200005",
+          "author_name": "Hà",
+          "content": "Minh không tìm thấy câu trả lời trong video hả? Cùng nhau trao đổi sau sẽ rõ hơn."
+        },
+        {
+          "message_id": "3200006",
+          "author_name": "Phúc",
+          "content": "Hôm nay mình chỉ muốn nghe phần ghi hình thôi, không quan tâm đến tình tiết khác, có ai giúp không thể?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3250001",
+          "item_type": "zoom_recording",
+          "title": "Ghi hình buổi thảo luận dự án cuối kỳ",
+          "summary": "Bao gồm các ý kiến từ giảng viên và sinh viên.",
+          "author_name": "Hà"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "dl2",
+          "category": "submission",
+          "title": "Nộp báo cáo cuối kỳ",
+          "due_at": "2023-11-01",
+          "status": "ongoing"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "3200001",
+          "item_type": "new_material",
+          "related_source_ids": [
+            "3200003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_33",
+      "difficulty_reason": "Những thông tin mâu thuẫn giữa thảo luận và quảng cáo, gây phân tâm cho người đọc.",
+      "messages": [
+        {
+          "message_id": "3300001",
+          "author_name": "Lan",
+          "content": "Xin chào cả nhà! Đã có update mới về tài liệu Zoom hôm qua này! Mọi người có lưu ý gì không?"
+        },
+        {
+          "message_id": "3300002",
+          "author_name": "Khoa",
+          "content": "Mình đã thấy có một link quảng cáo khá hấp dẫn đó! Nhưng mình không chắc có liên quan gì đến bài họp không."
+        },
+        {
+          "message_id": "3300003",
+          "author_name": "Lan",
+          "content": "Khoa, đừng bị phân tâm đó. video từ Thầy trên Zoom rất chất lượng nha!"
+        },
+        {
+          "message_id": "3300004",
+          "author_name": "Thà",
+          "content": "Mình đã xem cái quảng cáo rồi, thật sự mấy link này chỉ phân tán sự chú ý thôi."
+        },
+        {
+          "message_id": "3300005",
+          "author_name": "Khoa",
+          "content": "Nhưng nội dung trong video có lỗi không nhỉ? Nếu có lỗi là mình cần sửa về sau?"
+        },
+        {
+          "message_id": "3300006",
+          "author_name": "Lan",
+          "content": "Khoa ơi, không có lỗi đâu! Đáng xem lắm đó! Chúng mình cùng nhau phân tích."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3350001",
+          "item_type": "zoom_recording",
+          "title": "Ghi hình buổi họp nhóm",
+          "summary": "Tổng hợp ý kiến và quyết định của nhóm.",
+          "author_name": "Lan"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "dl3",
+          "category": "submission",
+          "title": "Gửi báo cáo nhóm",
+          "due_at": "2023-10-20",
+          "status": "ongoing"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "3300001",
+          "item_type": "new_material",
+          "related_source_ids": [
+            "3300003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_34",
+      "difficulty_reason": "Nhiều ý kiến hỗn độn, không rõ ràng, dễ bị hiểu nhầm giữa thông tin chính và quảng cáo.",
+      "messages": [
+        {
+          "message_id": "3400001",
+          "author_name": "Tú",
+          "content": "Cả nhà ơi, có ai xem phần ghi hình Zoom buổi họp nhóm không? Mình cần tài liệu cho phần đó."
+        },
+        {
+          "message_id": "3400002",
+          "author_name": "Vân",
+          "content": "Có mình cũng đang tìm, nhưng trong khi đó có mấy cái link quảng cáo bên ngoài làm mình bị rối."
+        },
+        {
+          "message_id": "3400003",
+          "author_name": "Tú",
+          "content": "Vân, để mình tìm xem có link gốc không nha."
+        },
+        {
+          "message_id": "3400004",
+          "author_name": "Nam",
+          "content": "Thái đúng rồi đó, chỉ cần vào link chính là tìm thấy video, không bị lạc hướng."
+        },
+        {
+          "message_id": "3400005",
+          "author_name": "Tú",
+          "content": "Đúng rồi, mình sẽ vào ngay! Hy vọng có thông tin hữu ích."
+        },
+        {
+          "message_id": "3400006",
+          "author_name": "Vân",
+          "content": "Nếu ai tìm thấy rồi, làm ơn gửi cho mình với nha!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3450001",
+          "item_type": "zoom_recording",
+          "title": "Ghi hình buổi họp nhóm - Tháng 10",
+          "summary": "Phần ghi hình chi tiết, thảo luận rất hữu ích.",
+          "author_name": "Tú"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "dl4",
+          "category": "submission",
+          "title": "Nộp tài liệu cuối kỳ",
+          "due_at": "2023-10-25",
+          "status": "ongoing"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "3400001",
+          "item_type": "new_material",
+          "related_source_ids": [
+            "3400003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_35",
+      "difficulty_reason": "Sự nhầm lẫn giữa nhiều thông báo và quảng cáo, gây trở ngại cho việc theo dõi.",
+      "messages": [
+        {
+          "message_id": "3500001",
+          "author_name": "Hà",
+          "content": "Mọi người ơi, hôm qua có ghi hình về buổi họp liên quan đến dự án! Ai tìm được link chưa?"
+        },
+        {
+          "message_id": "3500002",
+          "author_name": "Thắng",
+          "content": "Đã có link quảng cáo cho hồ sơ của mình về dự án, ai cần không?"
+        },
+        {
+          "message_id": "3500003",
+          "author_name": "Hà",
+          "content": "Thắng, không giúp gì cho chúng ta nha, tìm link ghi hình mới hay hơn đó!"
+        },
+        {
+          "message_id": "3500004",
+          "author_name": "Tùng",
+          "content": "Đúng đó! Mình cũng cần cái đó lắm, đang cần chuẩn bị báo cáo."
+        },
+        {
+          "message_id": "3500005",
+          "author_name": "Thắng",
+          "content": "Ây có cho mình không vậy? Mình thấy video quảng cáo cũng khá thú vị mà."
+        },
+        {
+          "message_id": "3500006",
+          "author_name": "Hà",
+          "content": "Quảng cáo thì thôi, mình đang tập trung vào nội dung buổi họp đó nhé!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "3550001",
+          "item_type": "zoom_recording",
+          "title": "Ghi hình buổi họp dự án",
+          "summary": "Nội dung thảo luận và quyết định chính.",
+          "author_name": "Hà"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "dl5",
+          "category": "submission",
+          "title": "Nộp dự án cuối kỳ",
+          "due_at": "2023-10-30",
+          "status": "ongoing"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "3500001",
+          "item_type": "new_material",
+          "related_source_ids": [
+            "3500003"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_36",
+      "difficulty_reason": "Cần giải thích rõ ràng về mối quan hệ giữa các link quảng cáo và tài liệu đã gửi.",
+      "messages": [
+        {
+          "message_id": "3600001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Ê, ai đó có xem cái link Zoom mới không? Mình thấy nhiều quảng cáo xung quanh."
+        },
+        {
+          "message_id": "3600002",
+          "author_name": "Trần Thị B",
+          "content": "Mình cũng thấy! Nhưng mà không có ai nói gì về tài liệu, chỉ thấy toàn quảng cáo thôi."
+        },
+        {
+          "message_id": "3600003",
+          "author_name": "Nguyễn Văn A",
+          "content": "Chắc là không có tài liệu gì liên quan. Cái link cũ mà mình gửi hình như đã có nhưng không thấy ai nhắc đến."
+        },
+        {
+          "message_id": "3600004",
+          "author_name": "Lê Văn C",
+          "content": "Ờ đúng rồi, mà ai mà cãi là có thì mình cũng không thấy bằng chứng gì cả!"
+        },
+        {
+          "message_id": "3600005",
+          "author_name": "Trần Thị B",
+          "content": "Mà sao ghét cái vụ link này quá, cứ vào là thấy quảng cáo!"
+        },
+        {
+          "message_id": "3600006",
+          "author_name": "Nguyễn Văn A",
+          "content": "Mà nói thật, tài liệu cần thiết thì nên gửi lại chứ không phải lén lút giữa đống quảng cáo như này!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_37",
+      "difficulty_reason": "Khó để xác định thông tin nào là chính xác giữa nhiều khẳng định trái chiều.",
+      "messages": [
+        {
+          "message_id": "3700001",
+          "author_name": "Nguyễn Văn D",
+          "content": "Mình đã gửi tài liệu mới qua Zoom rồi mà sao không thấy ai nhắc tới? Chắc mấy cái quảng cáo làm mọi người phân tâm."
+        },
+        {
+          "message_id": "3700002",
+          "author_name": "Phạm Thị H",
+          "content": "Chả nhẽ ai đó chưa nhận được? Nhưng mà mình nghĩ chắc không có cái tài liệu nào đáng nói ở đây đâu."
+        },
+        {
+          "message_id": "3700003",
+          "author_name": "Nguyễn Văn D",
+          "content": "Đúng đấy, cứ mỗi lần mở link là thấy quảng cáo. Anh không có thông tin nào mới toanh!"
+        },
+        {
+          "message_id": "3700004",
+          "author_name": "Trần Văn E",
+          "content": "Tôi cảm thấy mấy tài liệu này toàn bị thao túng bởi quảng cáo thôi, mấy ai có thực sự đọc!?"
+        },
+        {
+          "message_id": "3700005",
+          "author_name": "Phạm Thị H",
+          "content": "Nói ra thì dễ, nhưng bằng chứng là đâu? Hay là chỉ là nghe đồn thôi?"
+        },
+        {
+          "message_id": "3700006",
+          "author_name": "Lê Văn G",
+          "content": "Thật ra mình thử tìm tài liệu nhưng chả thấy gì, chỉ có quảng cáo và các link khác."
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_38",
+      "difficulty_reason": "Tồn tại nhiều thảo luận không đi đến kết luận và thông tin không chính xác.",
+      "messages": [
+        {
+          "message_id": "3800001",
+          "author_name": "Nguyễn Văn H",
+          "content": "Ai đó lấy cái link Zoom không? Tôi không thấy tài liệu hữu ích nào cả."
+        },
+        {
+          "message_id": "3800002",
+          "author_name": "Trần Thị I",
+          "content": "Mình nghĩ cái tài liệu cũ không đáng để lưu ý, mà quảng cáo thì có trên hết!"
+        },
+        {
+          "message_id": "3800003",
+          "author_name": "Nguyễn Văn H",
+          "content": "Vậy mà có ai nói là có tài liệu mới đâu, khỏi cần quảng cáo làm gì!"
+        },
+        {
+          "message_id": "3800004",
+          "author_name": "Lê Văn J",
+          "content": "Mà có khi mình không nhìn kỹ, nhưng cũng có cảm giác như không có gì mới."
+        },
+        {
+          "message_id": "3800005",
+          "author_name": "Phạm Thị K",
+          "content": "Nói gì thì nói, cũng không có ai trả lời gì khi mình hỏi về tài liệu."
+        },
+        {
+          "message_id": "3800006",
+          "author_name": "Nguyễn Văn H",
+          "content": "Thấy không, ai cũng thấy quảng cáo chứ không ai nói đến tài liệu quan trọng đâu!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_39",
+      "difficulty_reason": "Khó khăn trong việc xác định đâu là thông tin có giá trị thực tế.",
+      "messages": [
+        {
+          "message_id": "3900001",
+          "author_name": "Lê Văn L",
+          "content": "Mình đang kiểm tra lại cúng có cái gì mới từ Zoom, thấy toàn quảng cáo."
+        },
+        {
+          "message_id": "3900002",
+          "author_name": "Trần Thị M",
+          "content": "Không có ai nhắc tới tài liệu, chủ yếu là chỉ thấy quảng cáo thôi!"
+        },
+        {
+          "message_id": "3900003",
+          "author_name": "Nguyễn Văn N",
+          "content": "Thực sự mà nói, người ta chỉ chạy theo quảng cáo và không để ý gì đến tài liệu."
+        },
+        {
+          "message_id": "3900004",
+          "author_name": "Nguyễn Văn O",
+          "content": "Đúng vậy, nếu có tài liệu thì sao không ai nói đến nhỉ?"
+        },
+        {
+          "message_id": "3900005",
+          "author_name": "Lê Văn P",
+          "content": "Chắc chắn là không có cái gì mới đâu, chỉ đủ làm lãng phí thời gian!"
+        },
+        {
+          "message_id": "3900006",
+          "author_name": "Trần Thị Q",
+          "content": "Hóa ra mình vừa lãng phí cả giờ chỉ để nghe chuyện chẳng có mà!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_40",
+      "difficulty_reason": "Dễ gây nhầm lẫn với nhiều khái niệm không rõ ràng trong thông tin.",
+      "messages": [
+        {
+          "message_id": "4000001",
+          "author_name": "Nguyễn Văn R",
+          "content": "Mọi người có thấy link Zoom chỗ nào không? Chả có tài liệu nào có ích cả."
+        },
+        {
+          "message_id": "4000002",
+          "author_name": "Lê Văn S",
+          "content": "Đúng rồi, tất cả chỉ là quảng cáo không giá trị thôi. Chả thấy ai gửi tài liệu!"
+        },
+        {
+          "message_id": "4000003",
+          "author_name": "Nguyễn Văn T",
+          "content": "Một số người có nhắc về tài liệu nhưng thực tế là chỉ có quảng cáo qua lại."
+        },
+        {
+          "message_id": "4000004",
+          "author_name": "Trần Thị U",
+          "content": "Mọi người có thấy ký tự lạ trong tài liệu không? Tôi không hiểu gì cả!"
+        },
+        {
+          "message_id": "4000005",
+          "author_name": "Nguyễn Văn R",
+          "content": "Mà tìm mãi chẳng thấy cái gì mới hơn, toàn quảng cáo."
+        },
+        {
+          "message_id": "4000006",
+          "author_name": "Lê Văn V",
+          "content": "Giờ mà hỏi tài liệu ai cũng cười bảo có mà làm gì khi quảng cáo nhiều hơn!"
+        }
+      ],
+      "recent_items": [],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_41",
+      "difficulty_reason": "Người tham gia có vẻ không tập trung do cuộc trò chuyện lan man về sở thích cá nhân, gây khó khăn cho việc xác định câu hỏi chính.",
+      "messages": [
+        {
+          "message_id": "4100001",
+          "author_name": "Minh",
+          "content": "Ê, có ai biết khóa học về Marketing online có cần nộp bài trước không? Mình nghe mấy người bạn cứ bàn hoài mà chả ai nói rõ cả."
+        },
+        {
+          "message_id": "4100002",
+          "author_name": "Lan",
+          "content": "Thực ra mình nghĩ là cái gì cũng phải nộp ít nhất 1 bài để đánh giá ý mà. Nhưng mà hỏi lại xem, chứ có khi họ thay đổi quy định cũng nên. À mà hôm qua mình vừa học được cái mẹo hay ho trên Instagram nhé!"
+        },
+        {
+          "message_id": "4100003",
+          "author_name": "Khoa",
+          "content": "Làm sao mà vừa học vừa chơi vậy Lan? Nếu mà chỉ thi vấn đáp thôi thì cũng dễ chứ. Ai biết deadline của khóa này chưa?"
+        },
+        {
+          "message_id": "4100004",
+          "author_name": "Thao",
+          "content": "Minh ơi, nghe nói deadline nộp bài là cuối tháng này đó. Mình vừa thấy có thông báo ở group A, nhưng mà khó khăn quá, mình không biết chắc lắm."
+        },
+        {
+          "message_id": "4100005",
+          "author_name": "Tam",
+          "content": "Nghe mọi người nói vậy nhưng mà mình vẫn thấy lạ lắm. Mà có ai biết cụ thể là nộp dạng gì không? À, mà cái meme mình share tối qua có ai thấy không? Nực cười ghê!"
+        },
+        {
+          "message_id": "4100006",
+          "author_name": "Minh",
+          "content": "Cám ơn mọi người! Mình sẽ hỏi giáo viên cho chắc ăn."
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4150001",
+          "item_type": "deadline",
+          "title": "Nộp bài dự thi",
+          "summary": "Đã có thông báo trễ hạn nộp bài cho lớp Marketing online.",
+          "author_name": "Giáo viên"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_41",
+          "category": "Nộp bài",
+          "title": "Nộp bài khóa học Marketing",
+          "due_at": "2023-10-31T23:59:59Z",
+          "status": "Mở"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "4100006",
+          "item_type": "question_needs_reply",
+          "related_source_ids": [
+            "4100001",
+            "4100004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_42",
+      "difficulty_reason": "Cuộc trò chuyện lẫn lộn giữa vấn đề học tập và các mối quan hệ khiến thông tin cần thiết có thể bị nhầm lẫn.",
+      "messages": [
+        {
+          "message_id": "4200001",
+          "author_name": "An",
+          "content": "Mọi người ơi, có ai đi học toán cao cấp không? Lớp đó sao nhìn căng quá ấy!"
+        },
+        {
+          "message_id": "4200002",
+          "author_name": "Hanh",
+          "content": "Học toán cao cấp hả? Mình thấy cái đó khó vãi luôn á. À mà mấy hôm trước mình có đưa cho Tùng một cuốn sách, không biết Tùng đọc chưa!"
+        },
+        {
+          "message_id": "4200003",
+          "author_name": "Tung",
+          "content": "Ủa, An, chuyện lớp học ra sao rồi? Mình nghe đồn là thầy dạy toán ấy, rất chặt chẽ và khó tính, mà còn lẹ tay nữa chứ."
+        },
+        {
+          "message_id": "4200004",
+          "author_name": "An",
+          "content": "Đúng rồi, nghe bảo thầy có bài kiểm tra giữa kỳ ngay tuần sau kìa! Mọi người nhớ ôn tập nha."
+        },
+        {
+          "message_id": "4200005",
+          "author_name": "Thao",
+          "content": "Ok, không nhắc nữa nhưng mà cũng muốn hỏi là ai có tài liệu nào hay không? Chứ không thì khá là khổ đấy."
+        },
+        {
+          "message_id": "4200006",
+          "author_name": "Hanh",
+          "content": "Mình nghĩ chữa bài lại chắc chắn sẽ tốt hơn, không biết thầy có tổ chức gì không nhỉ?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4250001",
+          "item_type": "deadline",
+          "title": "Kiểm tra giữa kỳ",
+          "summary": "Bài kiểm tra giữa kỳ môn toán sẽ diễn ra vào tuần sau.",
+          "author_name": "Giáo viên"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_42",
+          "category": "Kiểm tra",
+          "title": "Kiểm tra giữa kỳ Toán cao cấp",
+          "due_at": "2023-11-05T23:59:59Z",
+          "status": "Mở"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "4200006",
+          "item_type": "question_needs_reply",
+          "related_source_ids": [
+            "4200001",
+            "4200004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_43",
+      "difficulty_reason": "Các câu trao đổi chủ yếu là câu đùa xen giữa các thông tin quan trọng, dễ khiến người mới tham gia bỏ lỡ.",
+      "messages": [
+        {
+          "message_id": "4300001",
+          "author_name": "Phong",
+          "content": "Nghe đồn khóa học tiếng Anh này giảng viên rất hài hước, có ai tham gia chưa nhỉ?"
+        },
+        {
+          "message_id": "4300002",
+          "author_name": "Quynh",
+          "content": "Mình tham gia nhưng mà cười không nổi, giáo viên dạy ngữ pháp như tra tấn ấy. Chưa biết cách mời bạn bè tham gia nữa!"
+        },
+        {
+          "message_id": "4300003",
+          "author_name": "Khai",
+          "content": "Phong ơi, có ai biết rõ còn lại bậc B1 không? Mình nghe là hôm nay có thông báo nè."
+        },
+        {
+          "message_id": "4300004",
+          "author_name": "Phong",
+          "content": "À đúng rồi, có thông báo mà! Hình như công nhận có thể thi thử vào thứ Sáu tới nha."
+        },
+        {
+          "message_id": "4300005",
+          "author_name": "Diep",
+          "content": "Ôi, thi thử thì phải đem theo tài liệu gì không? Chứ mình không thấy email nào hết!"
+        },
+        {
+          "message_id": "4300006",
+          "author_name": "Khai",
+          "content": "Quynh ơi, mai mình rủ bạn đến học chung nha. Chắc sẽ đỡ hồi hộp hơn!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4350001",
+          "item_type": "announcement",
+          "title": "Thông báo thi thử",
+          "summary": "Có thông báo về thi thử tiếng Anh, diễn ra vào thứ Sáu tới.",
+          "author_name": "Giáo viên"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_43",
+          "category": "Thi thử",
+          "title": "Thi thử Tiếng Anh bậc B1",
+          "due_at": "2023-11-03T23:59:59Z",
+          "status": "Mở"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "4300006",
+          "item_type": "question_needs_reply",
+          "related_source_ids": [
+            "4300001",
+            "4300004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_44",
+      "difficulty_reason": "Các câu hỏi lập cập giữa các bình luận không có mục đích rõ ràng dễ gây nhiễu thông tin.",
+      "messages": [
+        {
+          "message_id": "4400001",
+          "author_name": "Duc",
+          "content": "Chờ mãi mới đến lượt học khóa lập trình! Mọi người có biết học phí là bao nhiêu không?"
+        },
+        {
+          "message_id": "4400002",
+          "author_name": "Yen",
+          "content": "Cái này mình quên mất, nhưng chắc chắn không rẻ đâu. Mình nghe bao nhiêu người nói rồi mà."
+        },
+        {
+          "message_id": "4400003",
+          "author_name": "Hanh",
+          "content": "Học phí không quan trọng bằng mấy ông thầy giáo, có ai biết họ dạy ra sao không? À, mà mấy ngày qua đẹp trời ghê!"
+        },
+        {
+          "message_id": "4400004",
+          "author_name": "Duc",
+          "content": "Haha, trời đẹp, nhưng mà khóa học có dự kiến mở lớp nào không? Chẳng lẽ mình phải chờ thêm nữa sao?"
+        },
+        {
+          "message_id": "4400005",
+          "author_name": "Yen",
+          "content": "Có nghe là 1 tháng nữa sẽ mở lớp mới, nhưng không biết có chính xác không."
+        },
+        {
+          "message_id": "4400006",
+          "author_name": "Hanh",
+          "content": "Vậy mình coi thử thông báo xem sao ha, có gì sẽ thông báo lại cho mọi người!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4450001",
+          "item_type": "announcement",
+          "title": "Mở lớp lập trình",
+          "summary": "Dự kiến sẽ mở lớp lập trình trong 1 tháng tới.",
+          "author_name": "Giáo viên"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_44",
+          "category": "Mở lớp",
+          "title": "Thông báo mở lớp lập trình",
+          "due_at": "2023-11-30T23:59:59Z",
+          "status": "Mở"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "4400006",
+          "item_type": "announcement",
+          "related_source_ids": [
+            "4400001",
+            "4400004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_45",
+      "difficulty_reason": "Sự đa dạng trong chủ đề thảo luận khiến những câu hỏi học tập bị chôn vùi trong những câu chuyện vụn vặt.",
+      "messages": [
+        {
+          "message_id": "4500001",
+          "author_name": "Nam",
+          "content": "Mọi người ơi, khóa học nấu ăn này có cần mang nguyên liệu từ nhà không nhỉ?"
+        },
+        {
+          "message_id": "4500002",
+          "author_name": "Lan",
+          "content": "Chắc phải mang chứ, mà khoan, có ai biết món nấu hôm đó là gì không?"
+        },
+        {
+          "message_id": "4500003",
+          "author_name": "Tuan",
+          "content": "Nghe nói món này là canh chua cá lóc, nhưng nghe cũng nghi nghi. Mà mấy cái món khác thì lấy ở đâu ra?"
+        },
+        {
+          "message_id": "4500004",
+          "author_name": "Nam",
+          "content": "Mọi người ơi áp lực ghê! Nhất định phải học nữ công gia chánh, không thì bị mẹ mắng."
+        },
+        {
+          "message_id": "4500005",
+          "author_name": "Hanh",
+          "content": "Haha, chỉ cần học là được rồi! Mà có ai biết thầy dạy hay không?"
+        },
+        {
+          "message_id": "4500006",
+          "author_name": "Tuan",
+          "content": "Phải hỏi thầy thử, chắc chắn có điều gì thú vị để học, chứ không thể để mẹ mình thất vọng được!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4550001",
+          "item_type": "question_needs_reply",
+          "title": "Hỏi về nguyên liệu",
+          "summary": "Ai biết phải mang nguyên liệu gì khi tham gia khóa nấu ăn không?",
+          "author_name": "Nam"
+        }
+      ],
+      "active_deadlines": [
+        {
+          "deadline_key": "deadline_45",
+          "category": "Nấu ăn",
+          "title": "Chuẩn bị nguyên liệu cho khóa nấu ăn",
+          "due_at": "2023-11-15T23:59:59Z",
+          "status": "Mở"
+        }
+      ],
+      "expected_items": [
+        {
+          "source_id": "4500006",
+          "item_type": "question_needs_reply",
+          "related_source_ids": [
+            "4500001",
+            "4500005"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "case_46",
+      "difficulty_reason": "Hỗn hợp giữa những câu hỏi khóa học cần trả lời và những cuộc trò chuyện không nghiêm túc, khó xác định nội dung chính.",
+      "messages": [
+        {
+          "message_id": "4600001",
+          "author_name": "Nguyễn Văn A",
+          "content": "Mọi người thấy cái đề tài thảo luận tuần này khó quá không? Hay là ai đã làm rồi cho mình xin ít ý tưởng?"
+        },
+        {
+          "message_id": "4600002",
+          "author_name": "Trần Thị B",
+          "content": "Thật ra mình cũng đang rối lắm, mà cái clip giảng viên gửi hôm qua mình chưa coi, có ai làm vụ đó chưa?"
+        },
+        {
+          "message_id": "4600003",
+          "author_name": "Lê Minh C",
+          "content": "Ôi, mình quá chán với việc này rồi. Thi sao mà xong được. Nói thật chứ mình thấy môn này bị thầy dạy chán quá."
+        },
+        {
+          "message_id": "4600004",
+          "author_name": "Nguyễn Văn A",
+          "content": "Đúng rồi, có ai coi cái video hướng dẫn chưa? Hay là mình đi uống trà sữa cho quên đi?"
+        },
+        {
+          "message_id": "4600005",
+          "author_name": "Trần Thị B",
+          "content": "Haha, Uống trà sữa thì tốt nhưng không lo học thì chết! Ai mà biết được có ra đề câu gì!"
+        },
+        {
+          "message_id": "4600006",
+          "author_name": "Lê Minh C",
+          "content": "Thật ra mình đang tự hỏi có khi nào í tưởng mình dùng cho bài cũng là của bạn H không ta?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4650001",
+          "item_type": "question_needs_reply",
+          "title": "Hướng dẫn bài tập",
+          "summary": "Cần ai đó hỗ trợ ý tưởng cho bài tập sắp tới.",
+          "author_name": "Nguyễn Văn A"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_47",
+      "difficulty_reason": "Nhiều tranh luận không rõ ràng, kèm câu hỏi không thể trả lời được. Nội dung rối rắm và phức tạp.",
+      "messages": [
+        {
+          "message_id": "4700001",
+          "author_name": "Nguyễn Văn D",
+          "content": "Mình không hiểu sao lại phải làm bài theo mẫu cũ? Cái này có ai để ý không ta?"
+        },
+        {
+          "message_id": "4700002",
+          "author_name": "Phạm Thị E",
+          "content": "Mình nghe nói có vài bạn làm khác nhưng vẫn bị điểm thấp, có lẽ nào có ai đó giấu bài không nhỉ?"
+        },
+        {
+          "message_id": "4700003",
+          "author_name": "Nguyễn Văn D",
+          "content": "Chắc chắn là có! Mà có khi nào thầy không chấm công bằng không? Tại sao lại có chuyện đó chứ?"
+        },
+        {
+          "message_id": "4700004",
+          "author_name": "Phạm Thị E",
+          "content": "Rõ ràng, nếu mà công bằng thì ổng phải cho chúng ta biết rõ hơn chứ! Nhưng ai tin điều đó?"
+        },
+        {
+          "message_id": "4700005",
+          "author_name": "Nguyễn Văn D",
+          "content": "Có phải mình không phải lo lắng về bài tập này không, mà giờ lại thấy nặng đầu quá!"
+        },
+        {
+          "message_id": "4700006",
+          "author_name": "Phạm Thị E",
+          "content": "Chắc mọi người nên lo cho cái kỳ sau hơn là bực bội hiện tại! Ai mà biết được thi ra sao nữa?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4750001",
+          "item_type": "question_needs_reply",
+          "title": "Bài tập theo mẫu",
+          "summary": "Cần làm rõ yêu cầu về bài tập.",
+          "author_name": "Nguyễn Văn D"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_48",
+      "difficulty_reason": "Có nhiều cảm xúc mâu thuẫn, đặt ra câu hỏi nhưng không có nguồn thông tin cụ thể để trả lời.",
+      "messages": [
+        {
+          "message_id": "4800001",
+          "author_name": "Trần Văn F",
+          "content": "Ờ, sao mấy hôm nay chúng ta lại phải gặp nhau nhiều vậy? Tại sao không thể tự học từ nhà luôn?"
+        },
+        {
+          "message_id": "4800002",
+          "author_name": "Nguyễn Thị G",
+          "content": "Nghe có vẻ không phải là ý tưởng hay, nhưng có thể thầy có quyết định gì không cho chúng ta hay không? Biết ai hỏi cho mình?"
+        },
+        {
+          "message_id": "4800003",
+          "author_name": "Trần Văn F",
+          "content": "Có khi nào thầy chỉ thích học sinh được tập trung không ta? Hay là như thế sẽ kéo dài thời gian hơn nhỉ?"
+        },
+        {
+          "message_id": "4800004",
+          "author_name": "Nguyễn Thị G",
+          "content": "Chắc chắn không phải vì giữ nghề, mà chẳng lẽ lại chẳng ai hỏi gì?"
+        },
+        {
+          "message_id": "4800005",
+          "author_name": "Trần Văn F",
+          "content": "Thật ra, mình chỉ muốn biết cuối cùng thầy muốn chúng ta học thật hay không thôi á!"
+        },
+        {
+          "message_id": "4800006",
+          "author_name": "Nguyễn Thị G",
+          "content": "Thầy dạy thì dạy thật chứ không có hiện giờ đâu! Đúng không mọi người?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4850001",
+          "item_type": "question_needs_reply",
+          "title": "Lịch học và lý do gặp nhau",
+          "summary": "Có người cần lý giải lý do tại sao phải gặp nhau thường xuyên.",
+          "author_name": "Trần Văn F"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_49",
+      "difficulty_reason": "Tương tác dồn dập, không có sự đồng thuận rõ ràng về nội dung khóa học.",
+      "messages": [
+        {
+          "message_id": "4900001",
+          "author_name": "Nguyễn Văn H",
+          "content": "Mọi người nghĩ sao về phần bài này? Mình thấy thầy không hợp lý khi yêu cầu làm như vậy! Nhưng ai đồng ý làm không?"
+        },
+        {
+          "message_id": "4900002",
+          "author_name": "Hồ Thị I",
+          "content": "Thực sự mà nói thì đó chỉ là một phần nhỏ thôi mà! Ai cũng tươm tất, chán thế này, chán thế kia!"
+        },
+        {
+          "message_id": "4900003",
+          "author_name": "Nguyễn Văn H",
+          "content": "Có khi nào cái yêu cầu này chỉ là một cuộc chờ đợi không, hay thực là thầy không biết cách quản lý?"
+        },
+        {
+          "message_id": "4900004",
+          "author_name": "Hồ Thị I",
+          "content": "Đúng rồi đấy, mà cũng không thể nói rõ được điều gì cả! Mọi thứ thật rối rắm!"
+        },
+        {
+          "message_id": "4900005",
+          "author_name": "Nguyễn Văn H",
+          "content": "Mình thấy thầy cũng hay sai sót trong việc đánh giá nữa! Nên không ai chịu trách nhiệm cho cái này!"
+        },
+        {
+          "message_id": "4900006",
+          "author_name": "Hồ Thị I",
+          "content": "Hahaha, có ai dám chấp nhận không? Lần sau mình sẽ ghi lại cho!"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "4950001",
+          "item_type": "question_needs_reply",
+          "title": "Yêu cầu bài tập",
+          "summary": "Cần làm rõ yêu cầu từ thầy cho bài tập.",
+          "author_name": "Nguyễn Văn H"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    },
+    {
+      "case_id": "case_50",
+      "difficulty_reason": "Câu hỏi không có câu trả lời rõ ràng, gây tranh cãi giữa các thành viên trong nhóm.",
+      "messages": [
+        {
+          "message_id": "5000001",
+          "author_name": "Trần Văn J",
+          "content": "Các bạn có thấy kỳ thi lần này kỳ lạ không? Tự dưng có thay đổi mà không báo trước."
+        },
+        {
+          "message_id": "5000002",
+          "author_name": "Lê Thị K",
+          "content": "Đúng rồi! Trời ơi, khác hẳn những lần trước! Mình có nên hỏi không nhỉ?"
+        },
+        {
+          "message_id": "5000003",
+          "author_name": "Trần Văn J",
+          "content": "Ai mà biết được! Thầy có thực sự công bằng không? Hay có ai đã được báo trước?"
+        },
+        {
+          "message_id": "5000004",
+          "author_name": "Lê Thị K",
+          "content": "Có thể thầy thiếu khả năng tổ chức, cần ai đó hỗ trợ, đúng không mọi người?"
+        },
+        {
+          "message_id": "5000005",
+          "author_name": "Trần Văn J",
+          "content": "Thật ra ai mà hiểu lý do ông ấy làm thế này thì chia sẻ cho mình với! Mình thấy hoang mang quá!"
+        },
+        {
+          "message_id": "5000006",
+          "author_name": "Lê Thị K",
+          "content": "Nhưng cứ cảm giác như mình chỉ là người ngoài thôi? Cơ hội thi chắc không có cho mình thì phải?"
+        }
+      ],
+      "recent_items": [
+        {
+          "source_message_id": "5050001",
+          "item_type": "question_needs_reply",
+          "title": "Kỳ thi bất thường",
+          "summary": "Đặt câu hỏi về sự thay đổi trong kỳ thi mà không được thông báo.",
+          "author_name": "Trần Văn J"
+        }
+      ],
+      "active_deadlines": [],
+      "expected_items": []
+    }
+  ]
+}
