@@ -1,174 +1,516 @@
 # Discord AI Copilot
 
-Discord AI Copilot giúp học viên bắt kịp nội dung khóa học mà không phải đọc lại
-hàng trăm tin nhắn. Toàn bộ hệ thống chạy local bằng Docker Compose, gồm:
+Bộ công cụ AI giúp học viên theo kịp khóa học trên Discord: đọc nhanh phần đã
+bỏ lỡ, tìm câu hỏi tương tự, theo dõi deadline và biến deadline thành công việc
+có thể hành động.
 
-- một container Python chạy Discord bot;
-- một container PostgreSQL 17 + pgvector lưu cấu hình, hybrid search index,
-  deadline và task;
-- một Docker volume để dữ liệu không mất khi restart hoặc nâng cấp container.
+Bot chạy local bằng Docker Compose với:
 
-Không cần Render, VPS hay chạy `python bot.py` thủ công.
+- Discord bot viết bằng Python;
+- GPT-4o mini cho phân tích nội dung và lập kế hoạch;
+- `text-embedding-3-small` cho semantic search;
+- PostgreSQL 17 + pgvector cho dữ liệu và hybrid retrieval.
+
+## Bộ công cụ
+
+| Tool | Người dùng nhận được gì | Cách dùng chính |
+| --- | --- | --- |
+| Smart Catch-up | Bản tin ngắn, ưu tiên thông tin quan trọng và link nguồn | `/catchup`, `/scan_now` |
+| Ask Before You Ask | Tối đa 3 câu hỏi tương tự từ Forum | `/ask_before`, tự động khi đăng bài |
+| Action & Deadline Assistant | Deadline mới/cập nhật/hủy, xác nhận và DM nhắc hạn | Nút xác nhận, `/deadlines` |
+| Task & Risk Planner | Task hôm nay, cảnh báo trễ, chia task thành bước nhỏ | `/today`, `/plan`, `/task_done` |
+| Server Setup | Chọn channel trực tiếp trong Discord, không phải sửa ID thủ công | `/setup`, `/setup_show` |
+| Evals | Benchmark 50 ca cho BM25, pgvector và RRF | `python -m evals.qa_retrieval` |
 
 ---
 
-## 1. Ba tính năng chính
+## Tool 1 — Smart Catch-up
 
-### 1.1 Smart Catch-up
+### Vấn đề
 
-Bot quét channel nguồn mỗi hai giờ và ưu tiên:
+Học viên quay lại Discord sau nhiều giờ và gặp hàng trăm tin nhắn. Tool lọc phần
+cần hành động, tóm tắt và luôn dẫn về tin nhắn gốc.
 
-- quyết định;
-- deadline hoặc task;
-- mention người đang gọi `/catchup`;
-- câu hỏi cần phản hồi;
-- đổi phòng hoặc hủy buổi;
-- thông báo mất đồ;
-- link Zoom, recording và tài liệu mới.
+### Cách dùng
 
-Mỗi mục đều có link về tin nhắn Discord gốc. Người dùng cũng có thể chủ động
-gọi:
+Tóm tắt nội dung trong khoảng thời gian tùy chọn:
 
 ```text
 /catchup hours:4
 ```
 
-Kết quả của cùng một batch được cache trong PostgreSQL để không gọi OpenAI lại.
-Nếu OpenAI tạm lỗi, bot fallback bằng bộ lọc từ khóa và không tự bật reminder cho
-deadline không chắc chắn.
-
-Bot luôn hiển thị `author_name` cho mọi nguồn, kể cả người gọi `/catchup`; không
-đổi riêng người đó thành “bạn”. Các thông báo mất/nhặt đồ mới được so sánh với
-30 information item gần nhất. Khi loại đồ, màu sắc, địa điểm hoặc thời gian có
-khả năng trùng, bản tin nêu tên cả hai phía, ghi mức chắc chắn và đính kèm link
-nguồn liên quan.
-
-### 1.2 Ask Before You Ask
-
-Channel hỏi đáp hiện được cấu hình mặc định là Discord Forum:
+Admin yêu cầu quét ngay:
 
 ```text
-1532247311059648517
+/scan_now
 ```
 
-Bot tự động index khi khởi động và tiếp tục index câu hỏi mới trong:
-
-- thread đang hoạt động;
-- thread đã archive;
-- các câu hỏi mới được đăng sau khi bot chạy.
-
-Mỗi Forum post được lưu dưới `forum_id`, không phải `thread_id`. Tiêu đề post và
-starter message được ghép thành tài liệu tìm kiếm; link kết quả vẫn trỏ thẳng về
-starter message gốc.
-
-Tìm kiếm hybrid gồm:
-
-1. **BM25:** khớp từ khóa tiếng Việt đã chuẩn hóa, dựa trên term frequency,
-   document frequency và độ dài câu hỏi.
-2. **pgvector:** embedding `text-embedding-3-small` tìm câu tương đồng về ngữ
-   nghĩa.
-3. **RRF:** Reciprocal Rank Fusion hợp nhất thứ hạng BM25 và vector, không cộng
-   trực tiếp hai thang điểm khác đơn vị.
-
-Bot trả tối đa ba kết quả cùng link nguồn. Embedding chỉ được tạo cho câu hỏi
-mới hoặc câu hỏi có nội dung thay đổi, nên restart không gọi API lại cho toàn bộ
-index.
-
-Người dùng có thể chủ động kiểm tra:
+Alias tương thích bot cũ:
 
 ```text
-/ask_before question:Cách nộp Lab 2 ở đâu?
+.scan_now
 ```
 
-### 1.3 Action & Deadline Assistant
+Bot cũng tự quét channel nguồn mỗi 2 giờ và gửi kết quả sang channel bản tin.
 
-GPT-4o mini trả structured JSON để phân biệt:
+### Tool ưu tiên nội dung nào?
 
-- deadline bài tập/lab;
-- hackathon;
-- kỳ thi;
-- sự kiện;
-- deadline khác.
+1. Quyết định và thông tin cần hành động.
+2. Deadline mới, thay đổi hoặc bị hủy.
+3. Câu hỏi cần phản hồi và mention.
+4. Đổi phòng hoặc hủy buổi.
+5. Mất đồ và nhặt được đồ.
+6. Link Zoom, recording và tài liệu mới.
 
-Vòng đời:
+Nếu không có nội dung quan trọng:
 
 ```text
-new / update / cancel
-        ↓
-validate thời gian + confidence
-        ↓
-lưu deadline và revision vào PostgreSQL
-        ↓
-Discord card “Deadline của tôi”
-        ↓
-người dùng xác nhận
-        ↓
-tạo user_deadline + task cá nhân
-        ↓
-DM trước 24h / 3h / 1h
+Không có thông tin quan trọng từ lần cuối quét
 ```
 
-Khi deadline đổi:
+### Đối chiếu thông tin thay vì tóm tắt rời rạc
 
-- revision cũ vẫn được lưu;
-- task chưa hoàn thành được cập nhật hạn mới;
-- reminder cũ bị xóa;
-- người theo dõi chuyển sang `needs_reconfirmation`;
-- bot yêu cầu xác nhận lại.
+Tool so sánh message mới với 30 information item gần nhất. Ví dụ:
 
-Khi deadline bị hủy, task liên quan đang ở trạng thái `todo` cũng chuyển thành
-`cancelled`.
+```text
+Nguyễn Tiến Dũng: mất ví màu đỏ gần C401
+Rectangle: nhặt được ví màu đỏ gần C401
+```
+
+Kết quả sẽ ghi:
+
+```text
+Có thể trùng khớp — cần Nguyễn Tiến Dũng và Rectangle xác minh.
+```
+
+Kết quả kèm link của thông báo mới và các nguồn liên quan.
+
+### Quy tắc tên người
+
+- Luôn hiển thị Discord display name của người gửi.
+- Người gọi `/catchup` cũng được gọi bằng tên như mọi người khác.
+- Không đổi riêng người gọi thành “bạn”.
+- Nếu AI vẫn tạo summary thiếu tên, formatter sẽ gắn tên nguồn bằng code.
+- Nếu AI bỏ sót thông báo mất/nhặt đồ, rule-based fallback sẽ bổ sung item.
+
+### Kiểm soát lỗi
+
+- Chỉ dùng dữ liệu từ message nguồn và lịch sử đã lưu.
+- Không biến information item cũ thành thông báo mới.
+- Deadline mơ hồ được ghi “cần xác minh TA”.
+- Deadline không chắc chắn không tự bật reminder.
+- Nếu OpenAI lỗi, bot fallback bằng rule-based extraction.
+- Mỗi item đều có Discord jump URL.
 
 ---
 
-## 2. Yêu cầu hệ thống
+## Tool 2 — Ask Before You Ask
 
-Bạn cần:
+### Vấn đề
 
-- Docker Desktop hoặc Docker Engine có Docker Compose V2;
-- một Discord Bot application;
-- một OpenAI API key có quyền gọi `gpt-4o-mini`;
-- máy phải hoạt động và có Internet trong thời gian muốn bot online.
+Trước khi đăng câu hỏi mới, học viên có thể kiểm tra xem câu tương tự đã xuất
+hiện trong Forum hay chưa.
 
-Kiểm tra Docker:
+Forum mặc định:
+
+```text
+hoi-dap — 1532247311059648517
+```
+
+### Cách dùng
+
+Tìm chủ động:
+
+```text
+/ask_before question:Em muốn xem lại slide bài giảng ở đâu?
+```
+
+Hoặc đăng câu hỏi trực tiếp vào Forum. Bot sẽ tìm trước và phản hồi nếu có kết
+quả tương tự.
+
+Admin ép quét lại Forum:
+
+```text
+/qa_reindex limit:2000
+```
+
+### Bot đọc Discord Forum như thế nào?
+
+Mỗi Forum post là một Discord thread:
+
+```text
+Forum
+└─ Post/thread
+   ├─ thread name
+   ├─ starter message
+   └─ replies
+```
+
+Bot:
+
+- fetch trực tiếp active threads, không phụ thuộc Discord cache;
+- đọc cả archived public threads;
+- coi mọi Forum starter là câu hỏi, kể cả không có dấu `?`;
+- ghép thread name và starter content thành tài liệu tìm kiếm;
+- lưu tất cả post dưới `forum_id`, không lưu nhầm theo `thread_id`;
+- dùng jump URL của starter message để mở đúng câu hỏi gốc;
+- chỉ tạo lại embedding khi post mới hoặc nội dung thay đổi.
+
+Hiện database local đã index bền vững 82 Forum starter.
+
+### Hybrid search
+
+Tool sử dụng ba tầng:
+
+```text
+Query
+ ├─ BM25: khớp từ khóa
+ ├─ pgvector: khớp ngữ nghĩa
+ └─ RRF: hợp nhất hai thứ hạng
+      ↓
+ Top 3 câu hỏi + Discord jump URL
+```
+
+#### BM25
+
+- Chuẩn hóa Unicode và chữ thường.
+- Bỏ dấu tiếng Việt để tăng khả năng khớp từ.
+- Loại stop words.
+- Tính term frequency, document frequency và document length trong PostgreSQL.
+- Dùng GIN index trên `search_tokens`.
+
+#### pgvector
+
+- Model: `text-embedding-3-small`.
+- Kích thước vector: 1536.
+- Cosine similarity.
+- HNSW index với `vector_cosine_ops`.
+
+#### Reciprocal Rank Fusion
+
+BM25 và cosine similarity có thang điểm khác nhau. RRF hợp nhất theo thứ hạng:
+
+```text
+RRF score = Σ 1 / (k + rank)
+```
+
+Mặc định:
+
+```env
+QA_RRF_K=60
+QA_CANDIDATE_LIMIT=20
+QA_VECTOR_MIN_SIMILARITY=0.35
+```
+
+### Kết quả benchmark 50 ca
+
+50 câu hỏi thật trong Forum được GPT-4o mini paraphrase rồi dùng làm query:
+
+| Retriever | Recall@1 | Recall@3 | MRR@3 |
+| --- | ---: | ---: | ---: |
+| BM25 | 92% | 98% | 94,33% |
+| pgvector | 92% | 100% | 95,33% |
+| RRF | **94%** | 98% | **95,67%** |
+
+Discord jump URL hợp lệ: **100%**.
+
+---
+
+## Tool 3 — Action & Deadline Assistant
+
+### Tool nhận diện gì?
+
+- Deadline bài tập hoặc lab.
+- Deadline hackathon.
+- Kỳ thi.
+- Sự kiện.
+- Deadline khác.
+
+Mỗi deadline có `deadline_key` ổn định để bot phân biệt các sự kiện khác nhau.
+
+### Vòng đời deadline
+
+```text
+new
+ ↓
+confirmation card
+ ↓
+user xác nhận
+ ↓
+task + reminder
+
+update
+ ↓
+lưu revision mới
+ ↓
+cập nhật task
+ ↓
+xóa reminder cũ
+ ↓
+needs_reconfirmation
+
+cancel
+ ↓
+deadline cancelled
+ ↓
+task todo liên quan cancelled
+```
+
+Bot không chỉ so sánh chuỗi ngày giờ. GPT nhận diện loại deadline và đối chiếu
+với danh sách deadline đang hoạt động để quyết định `new`, `update` hoặc
+`cancel`.
+
+### Human confirmation
+
+Khi tìm thấy deadline rõ ràng, bot gửi card xác nhận. Chỉ sau khi người dùng xác
+nhận deadline thuộc về mình:
+
+- `user_deadline` được tạo;
+- task cá nhân được tạo;
+- reminder được bật;
+- bot mới gửi DM.
+
+Deadline không rõ ngày giờ không được bật reminder.
+
+### Reminder
+
+Bot kiểm tra mỗi phút và DM một lần tại:
+
+- trước 24 giờ;
+- trước 3 giờ;
+- trước 1 giờ.
+
+Xem deadline đã xác nhận:
+
+```text
+/deadlines
+```
+
+---
+
+## Tool 4 — Task & Risk Planner
+
+### Danh sách hôm nay
+
+```text
+/today
+```
+
+Mỗi task hiển thị:
+
+- task ID;
+- tên;
+- thời lượng ước tính;
+- thời hạn;
+- mức rủi ro.
+
+Mức rủi ro:
+
+| Trạng thái | Ý nghĩa |
+| --- | --- |
+| 🔴 `late` | Không đủ thời gian ước tính |
+| 🟠 `at_risk` | Có nguy cơ trễ |
+| 🟢 `on_track` | Đúng tiến độ |
+| ⚪ `unknown` | Chưa có hạn |
+
+### Chia nhỏ task bằng AI
+
+```text
+/plan task_id:12
+```
+
+GPT-4o mini chia task thành 2–6 bước và phân bổ thời gian. Đây là thao tác AI
+chủ động; reminder và risk calculation không gọi AI.
+
+### Hoàn thành task
+
+```text
+/task_done task_id:12
+```
+
+Người dùng chỉ có thể thao tác task thuộc về mình.
+
+---
+
+## Tool 5 — Server Setup
+
+Admin chọn channel bằng Discord picker:
+
+```text
+/setup
+  source:       channel bot quét
+  destination:  channel nhận bản tin
+  qa:           Forum hoặc Text Channel hỏi đáp
+  timezone:     Asia/Ho_Chi_Minh
+```
+
+Kiểm tra cấu hình:
+
+```text
+/setup_show
+```
+
+Sau `/setup`, cấu hình được lưu theo `guild_id` trong PostgreSQL. Không cần sửa
+Channel ID hoặc restart Docker khi đổi channel.
+
+Các ID trong `.env` chỉ dùng bootstrap lần đầu:
+
+```env
+SOURCE_CHANNEL_ID=1532216876380196864
+DESTINATION_CHANNEL_ID=1532239311125086318
+QA_CHANNEL_ID=1532247311059648517
+```
+
+---
+
+## Tool 6 — Evals và kiểm thử
+
+### Automated tests
+
+Chạy unit test và PostgreSQL integration test trong Docker:
 
 ```bash
-docker --version
-docker compose version
+docker compose --profile test run --rm --build test
 ```
 
-Nếu dùng Windows + WSL2, hãy bật Docker Desktop và cho phép tích hợp với distro
-WSL đang chứa project.
+Trạng thái hiện tại:
+
+```text
+14/14 tests passed
+```
+
+Test bao gồm:
+
+- deadline create/update/cancel;
+- briefing cache;
+- Smart Catch-up name fairness;
+- lọc item lịch sử sai;
+- Forum starter không có dấu hỏi;
+- BM25/RRF arguments;
+- pgvector migration;
+- bulk index commit nhìn thấy từ kết nối PostgreSQL khác;
+- task planning.
+
+Dọn test container mà không dừng bot chính:
+
+```bash
+docker compose --profile test stop postgres-test
+docker compose --profile test rm -f postgres-test
+```
+
+### Live Smart Catch-up eval
+
+Fixture kiểm tra:
+
+- không dùng đại từ “bạn”;
+- đủ tên người;
+- đối chiếu mất ví và nhặt ví giữa hai batch;
+- related source đúng;
+- embedding đủ 1536 chiều.
+
+```bash
+python -m scripts.test_openai_live
+```
+
+Kết quả kỳ vọng:
+
+```text
+fair_names=True
+cross_batch_match=True
+embedding_dimensions=1536
+```
+
+### 50-case retrieval eval
+
+```bash
+python -m evals.qa_retrieval
+```
+
+Runner và phương pháp đo nằm trong [`evals/`](evals/README.md). Đây là live eval
+có gọi OpenAI và phát sinh chi phí.
 
 ---
 
-## 3. Tạo và cấu hình Discord Bot
+## Quick start
 
-### 3.1 Tạo application
+### 1. Yêu cầu
 
-1. Mở Discord Developer Portal.
-2. Chọn **New Application**.
-3. Vào **Bot** → **Add Bot**.
-4. Reset/copy bot token và lưu vào `.env`.
+- Docker Engine hoặc Docker Desktop;
+- Docker Compose V2;
+- Discord bot token;
+- OpenAI API key;
+- máy local có Internet và phải bật khi muốn bot online.
 
-Không gửi token qua chat và không commit token lên Git.
+### 2. Tạo `.env`
 
-### 3.2 Bật intent
+```bash
+cp .env.example .env
+```
 
-Trong **Bot → Privileged Gateway Intents**, bật:
+Điền tối thiểu:
 
-- **Message Content Intent**.
+```env
+DISCORD_TOKEN=...
+OPENAI_API_KEY=...
 
-Bot cần intent này để đọc nội dung channel nguồn và các thread trong Forum.
+SOURCE_CHANNEL_ID=1532216876380196864
+DESTINATION_CHANNEL_ID=1532239311125086318
+QA_CHANNEL_ID=1532247311059648517
 
-### 3.3 OAuth scopes và permissions
+BOT_TIMEZONE=Asia/Ho_Chi_Minh
+OPENAI_MODEL=gpt-4o-mini
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+OPENAI_EMBEDDING_DIMENSIONS=1536
 
-Trong **OAuth2 → URL Generator**, chọn:
+SCAN_INTERVAL_HOURS=2
+QA_VECTOR_MIN_SIMILARITY=0.35
+QA_RRF_K=60
+QA_CANDIDATE_LIMIT=20
+
+POSTGRES_DB=discord_copilot
+POSTGRES_USER=discord_copilot
+POSTGRES_PASSWORD=change_me_local_only
+POSTGRES_PORT=5433
+```
+
+Docker Compose tự ghi đè `DATABASE_URL` của bot để kết nối hostname `postgres`.
+
+### 3. Chạy
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f bot
+```
+
+Kỳ vọng:
+
+```text
+bot        Up
+postgres   Up (healthy)
+```
+
+### 4. Setup trong Discord
+
+```text
+/setup
+/qa_reindex limit:2000
+/setup_show
+```
+
+Bot cũng tự index Forum khi khởi động. `/qa_reindex` chỉ cần dùng khi muốn ép
+kiểm tra lại.
+
+---
+
+## Discord permissions
+
+OAuth scopes:
 
 - `bot`;
 - `applications.commands`.
 
-Các quyền bot nên có:
+Permissions:
 
 - View Channels;
 - Send Messages;
@@ -178,543 +520,36 @@ Các quyền bot nên có:
 - Add Reactions;
 - Use Application Commands.
 
-Mời bot vào server test bằng URL do Discord tạo.
+Trong Discord Developer Portal, bật:
+
+- Message Content Intent.
 
 ---
 
-## 4. Chuẩn bị biến môi trường
+## Tool vận hành Docker
 
-Sao chép file mẫu:
+| Việc cần làm | Command |
+| --- | --- |
+| Xem container | `docker compose ps` |
+| Theo dõi bot | `docker compose logs -f bot` |
+| Restart bot | `docker compose restart bot` |
+| Build lại bot | `docker compose up -d --build --force-recreate bot` |
+| Dừng và giữ dữ liệu | `docker compose down` |
+| Chạy lại | `docker compose up -d` |
 
-```bash
-cp .env.example .env
-```
-
-Các biến quan trọng:
-
-| Biến | Bắt buộc | Ý nghĩa |
-| --- | --- | --- |
-| `DISCORD_TOKEN` | Có | Token Discord bot |
-| `OPENAI_API_KEY` | Có | OpenAI API key |
-| `OPENAI_MODEL` | Có | Mặc định `gpt-4o-mini` |
-| `OPENAI_EMBEDDING_MODEL` | Có | Mặc định `text-embedding-3-small` |
-| `OPENAI_EMBEDDING_DIMENSIONS` | Có | Phải là `1536` theo schema pgvector |
-| `SOURCE_CHANNEL_ID` | Bootstrap | Channel bot đọc nội dung |
-| `DESTINATION_CHANNEL_ID` | Bootstrap | Channel nhận bản tổng hợp |
-| `QA_CHANNEL_ID` | Bootstrap | Text Channel hoặc Forum hỏi đáp |
-| `BOT_TIMEZONE` | Có | Mặc định `Asia/Ho_Chi_Minh` |
-| `SCAN_INTERVAL_HOURS` | Có | Chu kỳ quét, mặc định 2 giờ |
-| `QA_VECTOR_MIN_SIMILARITY` | Có | Ngưỡng cosine của nhánh vector |
-| `QA_RRF_K` | Có | Hằng số làm mượt RRF, mặc định `60` |
-| `QA_CANDIDATE_LIMIT` | Có | Số ứng viên mỗi nhánh BM25/vector |
-| `FEATURE_QA_SEARCH` | Không | Bật/tắt Ask Before You Ask |
-| `FEATURE_TASK_PLANNING` | Không | Bật/tắt `/plan` |
-| `POSTGRES_DB` | Có | Tên database local |
-| `POSTGRES_USER` | Có | PostgreSQL user local |
-| `POSTGRES_PASSWORD` | Có | PostgreSQL password local |
-| `POSTGRES_PORT` | Không | Cổng host, mặc định `5433` |
-
-Ba Channel ID mặc định của server demo:
-
-```env
-SOURCE_CHANNEL_ID=1532216876380196864
-DESTINATION_CHANNEL_ID=1532239311125086318
-QA_CHANNEL_ID=1532247311059648517
-```
-
-Các ID này chỉ dùng để bootstrap đúng server sở hữu channel ở lần chạy đầu. Sau
-đó cấu hình được lưu trong PostgreSQL. Những server khác không thể vô tình dùng
-channel của server demo.
-
-Ví dụ cấu hình PostgreSQL local:
-
-```env
-DATABASE_URL=postgresql://discord_copilot:change_me_local_only@localhost:5433/discord_copilot
-POSTGRES_DB=discord_copilot
-POSTGRES_USER=discord_copilot
-POSTGRES_PASSWORD=change_me_local_only
-POSTGRES_PORT=5433
-```
-
-Trong container bot, Docker Compose tự ghi đè `DATABASE_URL` để hostname trở
-thành `postgres`. Không đổi URL đó thành `localhost` bên trong Compose.
-
-Nên thay `change_me_local_only` bằng password khác nếu máy có nhiều người dùng.
-
----
-
-## 5. Khởi chạy bằng Docker
-
-### 5.1 Build và chạy lần đầu
-
-Tại thư mục project:
-
-```bash
-docker compose up -d --build
-```
-
-Compose sẽ:
-
-1. tải PostgreSQL 17 Alpine;
-2. build Python image;
-3. tạo volume `discord_ai_copilot_postgres_data`;
-4. chờ PostgreSQL healthcheck thành công;
-5. chạy migration SQL;
-6. đăng nhập Discord;
-7. sync slash commands.
-
-### 5.2 Kiểm tra trạng thái
-
-```bash
-docker compose ps
-```
-
-Kỳ vọng:
+PostgreSQL được lưu trong volume:
 
 ```text
-postgres   running (healthy)
-bot        running
+discord_ai_copilot_postgres_data
 ```
 
-Xem log bot:
-
-```bash
-docker compose logs -f bot
-```
-
-Khi thành công sẽ có:
-
-```text
-Đã đăng nhập: ... | Discord AI Copilot sẵn sàng
-```
-
-Nhấn `Ctrl+C` chỉ thoát màn hình log, không dừng container.
-
-### 5.3 Dừng và chạy lại
-
-Dừng container nhưng giữ dữ liệu:
-
-```bash
-docker compose down
-```
-
-Chạy lại:
-
-```bash
-docker compose up -d
-```
-
-Restart riêng bot:
-
-```bash
-docker compose restart bot
-```
-
----
-
-## 6. Thiết lập trong Discord
-
-Sau khi bot online, admin server chạy:
-
-```text
-/setup
-```
-
-Discord sẽ hiển thị channel picker:
-
-```text
-source       → channel chung cần quét
-destination  → channel nhận Smart Catch-up
-qa           → Forum hoặc Text Channel hỏi đáp
-timezone     → Asia/Ho_Chi_Minh
-```
-
-Kiểm tra:
-
-```text
-/setup_show
-```
-
-Sau khi `/setup`, không cần sửa Channel ID trong `.env` hoặc restart Docker khi
-đổi channel.
-
-Bot sẽ tự quét lịch sử Forum khi khởi động. Admin vẫn có thể ép kiểm tra lại:
-
-```text
-/qa_reindex limit:2000
-```
-
-Bot sẽ fetch trực tiếp cả thread đang hoạt động và thread đã archive, không phụ
-thuộc Discord cache. Lệnh chỉ tạo embedding cho post chưa có hoặc đã thay đổi.
-
----
-
-## 7. Danh sách commands
-
-### Cấu hình
-
-| Command | Ai dùng | Chức năng |
-| --- | --- | --- |
-| `/setup` | Admin | Chọn source, destination, QA channel |
-| `/setup_show` | Mọi người | Xem cấu hình server |
-
-### Smart Catch-up
-
-| Command | Ai dùng | Chức năng |
-| --- | --- | --- |
-| `/catchup hours` | Mọi người | Tóm tắt 1–48 giờ gần nhất |
-| `/scan_now` | Admin | Chạy batch scan ngay |
-| `.scan_now` | Admin | Alias tương thích bot cũ |
-
-### Ask Before You Ask
-
-| Command | Ai dùng | Chức năng |
-| --- | --- | --- |
-| `/ask_before question` | Mọi người | Tìm ba câu hỏi tương tự |
-| `/qa_reindex limit` | Admin | Index lịch sử Text Channel/Forum |
-
-### Deadline và task
-
-| Command | Ai dùng | Chức năng |
-| --- | --- | --- |
-| `/deadlines` | Mọi người | Xem deadline cá nhân đã xác nhận |
-| `/today` | Mọi người | Xem task 24 giờ tới và risk |
-| `/task_done task_id` | Chủ task | Đánh dấu hoàn thành |
-| `/plan task_id` | Chủ task | GPT chia task thành 2–6 bước |
-
-`/catchup` và `/plan` có cooldown để tránh gọi API liên tục.
-
----
-
-## 8. Mức ưu tiên thông tin
-
-| Loại | Priority | Cách xử lý |
-| --- | --- | --- |
-| Hủy buổi/đổi phòng gấp | Critical | Bản tin + cảnh báo riêng ở channel đích |
-| Deadline/decision cần hành động | High | Bản tin; deadline có confirmation card |
-| Mất đồ | High | Đưa lên đầu bản tổng hợp |
-| Câu hỏi cần phản hồi | Medium | Smart Catch-up và link nguồn |
-| Zoom/recording/thông báo | Medium | Smart Catch-up |
-| Tài liệu mới | Low | Smart Catch-up, không DM |
-
-Deadline không rõ ngày giờ sẽ hiển thị “cần xác minh TA” và không bật reminder.
-
----
-
-## 9. Cấu trúc source code
-
-```text
-app/
-├─ main.py                         # composition root
-├─ config.py                       # đọc và validate env
-├─ bot/
-│  ├─ client.py                    # Discord lifecycle
-│  ├─ checks.py
-│  ├─ views.py                     # buttons
-│  └─ cogs/
-│     ├─ setup.py
-│     ├─ briefing.py
-│     ├─ qa_search.py
-│     ├─ deadlines.py
-│     ├─ tasks.py
-│     └─ reminders.py
-├─ services/
-│  ├─ briefing_service.py
-│  ├─ deadline_service.py
-│  ├─ qa_search_service.py
-│  ├─ task_service.py
-│  ├─ reminder_service.py
-│  └─ llm/
-│     ├─ base.py
-│     ├─ openai_provider.py
-│     └─ local_provider.py
-├─ repositories/
-│  ├─ database.py
-│  ├─ guild_settings_repository.py
-│  ├─ scan_repository.py
-│  ├─ briefing_repository.py
-│  ├─ qa_repository.py
-│  ├─ deadline_repository.py
-│  └─ task_repository.py
-├─ migrations/
-├─ models/
-├─ prompts/
-└─ utils/
-```
-
-Quy tắc:
-
-- Cog chỉ nhận/gửi Discord interaction.
-- Service chứa business logic.
-- Repository là nơi duy nhất chạy SQL.
-- LLM provider là nơi duy nhất gọi OpenAI.
-- Reminder, QA similarity và risk calculation không gọi AI.
-
-`bot.py` chỉ là compatibility entrypoint. Docker dùng:
-
-```bash
-python -m app.main
-```
-
----
-
-## 10. Database và migration
-
-Migration tự chạy mỗi lần bot khởi động:
-
-```text
-app/migrations/001_initial.sql
-app/migrations/002_upgrade_legacy.sql
-app/migrations/003_hybrid_qa_search.sql
-app/migrations/004_information_item_authors.sql
-```
-
-Bảng chính:
-
-- `guild_settings`;
-- `scan_state`;
-- `briefing_cache`;
-- `message_index`;
-- `information_items`;
-- `deadlines`;
-- `deadline_versions`;
-- `user_deadlines`;
-- `tasks`;
-- `reminders`.
-
-Không sửa migration đã chạy trên database thật. Khi cần thay đổi schema, tạo file
-mới như `004_feature_name.sql`.
-
-`message_index` có hai index phục vụ hybrid retrieval:
-
-- GIN trên `search_tokens` cho BM25;
-- HNSW `vector_cosine_ops` trên embedding `vector(1536)`.
-
-Mở PostgreSQL shell:
-
-```bash
-docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
-```
-
-Thoát bằng:
-
-```text
-\q
-```
-
----
-
-## 11. Chạy test
-
-### 11.1 Toàn bộ unit + PostgreSQL integration test trong Docker
-
-```bash
-docker compose --profile test run --rm test
-```
-
-Profile test dùng PostgreSQL riêng, không chạm dữ liệu bot thật.
-
-Dọn container test:
-
-```bash
-docker compose --profile test stop postgres-test
-docker compose --profile test rm -f postgres-test
-```
-
-Không dùng `docker compose down` để dọn test nếu bot chính đang chạy, vì lệnh đó
-cũng dừng service `bot` và `postgres` của project.
-
-### 11.2 Test OpenAI key thật
-
-Lệnh sau tạo một API request có tính phí nhỏ. Fixture chỉ chứa dữ liệu giả:
-
-```bash
-docker compose run --rm --no-deps bot \
-  python -m scripts.test_openai_live
-```
-
-Kết quả kỳ vọng:
-
-```text
-model=gpt-4o-mini
-embedding_model=text-embedding-3-small
-embedding_dimensions=1536
-fair_names=True
-cross_batch_match=True
-```
-
-Script không in key. Test sẽ fail nếu AI dùng đại từ “bạn”, bỏ tên một trong
-các bên, không liên kết thông báo mất ví với nhặt ví, hoặc embedding sai số chiều.
-
-### 11.3 Test trực tiếp trên host
-
-Nếu đã cài dependencies và PostgreSQL đang chạy:
-
-```bash
-python -m unittest discover -s tests -v
-python -m scripts.test_openai_live
-```
-
-### 11.4 Benchmark retrieval 50 ca
-
-```bash
-python -m evals.qa_retrieval
-```
-
-Eval lấy 50 câu hỏi thật từ Forum, dùng GPT-4o mini tạo paraphrase rồi đo BM25,
-pgvector và RRF. Đây là live eval có tính phí và không chạy tự động trong CI.
-
-Baseline ngày 30/07/2026:
-
-| Retriever | Recall@1 | Recall@3 | MRR@3 |
-| --- | ---: | ---: | ---: |
-| BM25 | 92% | 98% | 94,33% |
-| pgvector | 92% | 100% | 95,33% |
-| RRF | 94% | 98% | 95,67% |
-
-Tỷ lệ Discord jump URL hợp lệ là **100%**. Chi tiết phương pháp nằm tại
-`evals/README.md`.
-
----
-
-## 12. Backup và restore PostgreSQL
-
-### 12.1 Backup
-
-Tạo thư mục:
-
-```bash
-mkdir -p backups
-```
-
-Xuất database:
-
-```bash
-docker compose exec -T postgres \
-  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
-  | gzip > backups/discord_copilot.sql.gz
-```
-
-### 12.2 Restore
-
-Dừng bot để tránh ghi dữ liệu trong lúc restore:
-
-```bash
-docker compose stop bot
-```
-
-Restore:
-
-```bash
-gzip -dc backups/discord_copilot.sql.gz \
-  | docker compose exec -T postgres \
-    sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
-```
-
-Chạy bot lại:
-
-```bash
-docker compose start bot
-```
-
-### 12.3 Xóa toàn bộ dữ liệu
-
-Lệnh dưới đây xóa vĩnh viễn PostgreSQL volume:
+Không chạy lệnh sau trừ khi muốn xóa toàn bộ dữ liệu:
 
 ```bash
 docker compose down -v
 ```
 
-Chỉ chạy khi chắc chắn muốn reset toàn bộ cấu hình, index, deadline và task.
-
----
-
-## 13. Cập nhật source code
-
-Sau khi pull code mới:
-
-```bash
-git pull
-docker compose build --pull bot
-docker compose up -d
-docker compose logs -f bot
-```
-
-PostgreSQL volume được giữ nguyên. Migration mới sẽ tự chạy khi container bot
-khởi động.
-
----
-
-## 14. Troubleshooting
-
-### Bot container restart liên tục
-
-```bash
-docker compose ps
-docker compose logs --tail=200 bot
-```
-
-Kiểm tra:
-
-- `DISCORD_TOKEN` có đúng không;
-- `OPENAI_API_KEY` có khoảng trắng cuối dòng không;
-- PostgreSQL đã healthy chưa;
-- `.env` có tồn tại không.
-
-### PostgreSQL không healthy
-
-```bash
-docker compose logs --tail=200 postgres
-```
-
-Nếu đã đổi `POSTGRES_PASSWORD` sau khi volume được tạo, PostgreSQL vẫn giữ
-password cũ trong volume. Hoặc đổi lại password cũ, hoặc backup rồi reset volume.
-
-### Cổng 5433 đã được dùng
-
-Đổi trong `.env`:
-
-```env
-POSTGRES_PORT=5434
-DATABASE_URL=postgresql://discord_copilot:password@localhost:5434/discord_copilot
-```
-
-Sau đó:
-
-```bash
-docker compose up -d
-```
-
-Container bot không bị ảnh hưởng vì nó kết nối qua hostname `postgres:5432`.
-
-### Slash command chưa xuất hiện
-
-- xác nhận invite có scope `applications.commands`;
-- chờ Discord đồng bộ vài phút;
-- kiểm tra log bot có lỗi sync không;
-- restart bot:
-
-```bash
-docker compose restart bot
-```
-
-### Forum không tìm thấy câu hỏi cũ
-
-1. Kiểm tra `/setup_show` có đúng Forum ID.
-2. Bot cần View Channel, Read Message History và Send Messages in Threads.
-3. Kiểm tra log auto-index:
-
-```bash
-docker compose logs bot | grep "QA auto-index"
-```
-
-4. Chạy:
-
-```text
-/qa_reindex limit:2000
-```
-
-5. Kiểm tra số câu đã index:
+### Kiểm tra số Forum post đã index
 
 ```bash
 docker compose exec -T postgres sh -c \
@@ -722,42 +557,70 @@ docker compose exec -T postgres sh -c \
   "SELECT channel_id, COUNT(*) FROM message_index GROUP BY channel_id;"'
 ```
 
-6. Giảm `QA_VECTOR_MIN_SIMILARITY` nhẹ, ví dụ `0.30`, nếu câu viết rất khác
-   nhau. BM25 vẫn hoạt động độc lập và RRF sẽ hợp nhất hai nhánh.
-
-### Bot không DM deadline
-
-- bật **Allow direct messages from server members**;
-- xác nhận deadline bằng nút **Deadline của tôi**;
-- kiểm tra `/deadlines`;
-- deadline mơ hồ sẽ không được nhắc tự động.
-
-### OpenAI trả 401
-
-Key sai, bị thu hồi hoặc có khoảng trắng. Tạo key mới và cập nhật `.env`, sau đó:
+### Backup
 
 ```bash
-docker compose up -d --force-recreate bot
+mkdir -p backups
+docker compose exec -T postgres \
+  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+  | gzip > backups/discord_copilot.sql.gz
 ```
-
-### OpenAI trả 429
-
-Tài khoản hết quota hoặc chạm rate limit. Bot sẽ fallback rule-based cho
-Smart Catch-up. `/plan` cũng có fallback hai bước cơ bản.
 
 ---
 
-## 15. Bảo mật
+## Tool map trong source code
 
-- `.env` đã nằm trong `.gitignore` và `.dockerignore`.
-- Docker build context không chứa `.env`.
-- Không hardcode Discord/OpenAI token trong Python hoặc Compose.
-- Không đưa database port ra toàn mạng; Compose bind vào `127.0.0.1`.
-- Không paste token vào issue, log hoặc ảnh chụp màn hình.
-- Nếu token từng xuất hiện trong source hoặc chat công khai, rotate ngay.
-- Nên backup database định kỳ trước khi thay đổi migration.
+```text
+app/
+├─ bot/cogs/
+│  ├─ briefing.py          # Smart Catch-up
+│  ├─ qa_search.py         # Ask Before You Ask
+│  ├─ deadlines.py         # Deadline UI
+│  ├─ reminders.py         # DM reminder
+│  ├─ tasks.py             # Today/plan/done
+│  └─ setup.py             # Server configuration
+├─ services/
+│  ├─ briefing_service.py
+│  ├─ qa_search_service.py
+│  ├─ deadline_service.py
+│  ├─ reminder_service.py
+│  ├─ task_service.py
+│  └─ llm/
+│     └─ openai_provider.py
+├─ repositories/
+│  ├─ qa_repository.py     # BM25 + pgvector + RRF
+│  ├─ briefing_repository.py
+│  ├─ deadline_repository.py
+│  └─ task_repository.py
+├─ migrations/
+└─ prompts/
 
-Kiểm tra `.env` không bị Git track:
+evals/
+├─ README.md
+└─ qa_retrieval.py
+```
+
+Quy tắc kiến trúc:
+
+- Cog nhận interaction và format Discord response.
+- Service chứa business logic.
+- Repository đọc/ghi PostgreSQL.
+- LLM provider là nơi duy nhất gọi OpenAI.
+- Prompt được tách khỏi Python.
+- Reminder, BM25, RRF và risk calculation chạy bằng code thường.
+
+---
+
+## Bảo mật
+
+- Không commit `.env`.
+- `.env` bị loại khỏi Git và Docker build context.
+- Không hardcode Discord token hoặc OpenAI key.
+- PostgreSQL chỉ bind vào `127.0.0.1`.
+- Live eval không in API key.
+- Nếu token từng xuất hiện công khai, rotate ngay.
+
+Kiểm tra:
 
 ```bash
 git check-ignore -v .env
@@ -765,23 +628,3 @@ git ls-files .env
 ```
 
 Lệnh thứ hai phải không trả kết quả.
-
----
-
-## 16. Quick start
-
-```bash
-cp .env.example .env
-# Điền DISCORD_TOKEN và OPENAI_API_KEY
-docker compose up -d --build
-docker compose logs -f bot
-```
-
-Sau khi bot online:
-
-```text
-/setup
-/qa_reindex limit:2000
-/scan_now
-/catchup hours:4
-```
