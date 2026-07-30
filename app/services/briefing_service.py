@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 
 class BriefingService:
     BATCH_SIZE = 80
-    CACHE_VERSION = "v5-two-pass-verification"
+    CACHE_VERSION = "v6-semantic-verification-cache"
     ACTIONABLE_TERMS = (
         "deadline",
         "hạn",
@@ -233,6 +233,17 @@ class BriefingService:
                 )
                 for item in current_items
             ],
+        )
+        log.info(
+            "briefing batch guild=%s channel=%s messages=%s first_pass=%s "
+            "verified=%s final=%s semantic=%s",
+            guild_id,
+            channel_id,
+            len(messages),
+            len(first_pass.items),
+            len(verified.items) if verified is not None else 0,
+            len(briefing.items),
+            semantic_result,
         )
         raw = self._to_dict(briefing)
         self.repository.save_cache(batch_key, guild_id, channel_id, raw)
