@@ -51,7 +51,10 @@ def build_bot() -> CopilotBot:
         setup_service=GuildSetupService(guild_settings_repository, settings),
         collector=MessageCollector(),
         briefing_service=BriefingService(
-            provider, briefing_repository, deadline_repository
+            provider,
+            briefing_repository,
+            deadline_repository,
+            verify_enabled=settings.briefing_verify,
         ),
         deadline_service=deadline_service,
         qa_service=QaSearchService(

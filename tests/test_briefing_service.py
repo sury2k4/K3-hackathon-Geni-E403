@@ -21,6 +21,8 @@ class FakeProvider:
                     priority="high",
                     title="Lab 2",
                     summary="Nộp Lab 2.",
+                    action="new",
+                    due_at=datetime(2026, 8, 3, 16, 59, tzinfo=timezone.utc),
                 )
             ],
         )
@@ -83,6 +85,19 @@ class HistoricalRepository(FakeBriefingRepository):
         ]
 
 
+class RepeatedLossRepository(FakeBriefingRepository):
+    def latest_items(self, guild_id, limit=30):
+        return [
+            {
+                "source_message_id": 900,
+                "item_type": "lost_item",
+                "author_name": "Linh",
+                "title": "Linh mất áo khoác",
+                "summary": "Linh mất áo khoác jean tại thư viện.",
+            }
+        ]
+
+
 class NoisyConversationProvider:
     async def analyze_messages(
         self, messages, deadlines, recent_items, focus_user_id=None
@@ -109,6 +124,59 @@ class NoisyConversationProvider:
                     related_source_ids=(1,) if source_id == 4 else (),
                 )
                 for source_id, item_type, title in definitions
+            ],
+        )
+
+
+class TwoPassProvider:
+    def __init__(self, verification_error=False):
+        self.verify_calls = 0
+        self.verification_error = verification_error
+
+    async def analyze_messages(
+        self, messages, deadlines, recent_items, focus_user_id=None
+    ):
+        return Briefing(
+            digest="Lượt đầu còn nhiễu.",
+            items=[
+                ImportantItem(
+                    source_id=messages[0].message_id,
+                    item_type="deadline",
+                    priority="high",
+                    title="Tin đồn deadline",
+                    summary=messages[0].content,
+                ),
+                ImportantItem(
+                    source_id=messages[1].message_id,
+                    item_type="lost_item",
+                    priority="high",
+                    title="Mất thẻ",
+                    summary=messages[1].content,
+                ),
+            ],
+        )
+
+    async def verify_briefing(
+        self,
+        messages,
+        candidate,
+        deadlines,
+        recent_items,
+        focus_user_id=None,
+    ):
+        self.verify_calls += 1
+        if self.verification_error:
+            raise RuntimeError("verifier unavailable")
+        return Briefing(
+            digest="An làm rơi thẻ học viên.",
+            items=[
+                ImportantItem(
+                    source_id=messages[1].message_id,
+                    item_type="lost_item",
+                    priority="high",
+                    title="An làm rơi thẻ học viên",
+                    summary="An làm rơi thẻ học viên.",
+                )
             ],
         )
 
@@ -266,5 +334,122 @@ class BriefingServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             BriefingService._is_lost_or_found_report(
                 "Mình để áo ở thư viện mà giờ không thấy nữa.",
+            )
+        )
+
+    async def test_second_pass_verifier_removes_first_pass_false_positive(self):
+        provider = TwoPassProvider()
+        service = BriefingService(
+            provider,
+            FakeBriefingRepository(),
+            FakeDeadlineRepository(),
+        )
+        now = datetime.now(timezone.utc)
+        messages = [
+            MessageRecord(
+                message_id=1,
+                guild_id=10,
+                channel_id=20,
+                author_id=101,
+                author_name="Bình",
+                content=(
+                    "Nghe nói deadline có thể hoãn, nhưng chưa có "
+                    "thông báo chính thức."
+                ),
+                created_at=now,
+                jump_url="https://discord/message/1",
+            ),
+            MessageRecord(
+                message_id=2,
+                guild_id=10,
+                channel_id=20,
+                author_id=102,
+                author_name="An",
+                content="Mình làm rơi thẻ học viên ở C401.",
+                created_at=now,
+                jump_url="https://discord/message/2",
+            ),
+        ]
+        result = await service.create(10, 20, messages)
+        self.assertEqual(provider.verify_calls, 1)
+        self.assertEqual(
+            [(item.source_id, item.item_type) for item in result.items],
+            [(2, "lost_item")],
+        )
+
+    async def test_verifier_failure_falls_back_to_deterministic_policy(self):
+        provider = TwoPassProvider(verification_error=True)
+        service = BriefingService(
+            provider,
+            FakeBriefingRepository(),
+            FakeDeadlineRepository(),
+        )
+        now = datetime.now(timezone.utc)
+        messages = [
+            MessageRecord(
+                message_id=1,
+                guild_id=10,
+                channel_id=20,
+                author_id=101,
+                author_name="Bình",
+                content="Nghe nói deadline có thể hoãn, không chắc.",
+                created_at=now,
+                jump_url="https://discord/message/1",
+            ),
+            MessageRecord(
+                message_id=2,
+                guild_id=10,
+                channel_id=20,
+                author_id=102,
+                author_name="An",
+                content="Mình làm rơi thẻ học viên ở C401.",
+                created_at=now,
+                jump_url="https://discord/message/2",
+            ),
+        ]
+        result = await service.create(10, 20, messages)
+        self.assertEqual(provider.verify_calls, 1)
+        self.assertEqual(
+            [(item.source_id, item.item_type) for item in result.items],
+            [(2, "lost_item")],
+        )
+
+    async def test_does_not_repeat_same_authors_historical_loss(self):
+        service = BriefingService(
+            NoisyConversationProvider(),
+            RepeatedLossRepository(),
+            FakeDeadlineRepository(),
+            verify_enabled=False,
+        )
+        message = MessageRecord(
+            message_id=1,
+            guild_id=10,
+            channel_id=20,
+            author_id=101,
+            author_name="Linh",
+            content=(
+                "Có ai thấy áo khoác jean của mình không? "
+                "Giờ mình không thấy nữa."
+            ),
+            created_at=datetime.now(timezone.utc),
+            jump_url="https://discord/message/1",
+        )
+        result = await service.create(10, 20, [message])
+        self.assertEqual(result.items, [])
+
+    async def test_found_report_with_followup_sentence_is_not_a_question(self):
+        self.assertTrue(
+            BriefingService._is_lost_or_found_report(
+                "Tao nhặt được cái áo mà không thấy ai tìm, "
+                "có ai mất áo không?",
+            )
+        )
+
+    async def test_rejects_unconfirmed_schedule_change(self):
+        self.assertFalse(
+            BriefingService._is_asserted_schedule_change(
+                "Theo mình biết đã hủy buổi học nhưng chưa có "
+                "thông báo chính thức.",
+                ("hủy buổi",),
             )
         )

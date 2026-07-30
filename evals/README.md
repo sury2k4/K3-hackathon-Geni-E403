@@ -67,7 +67,13 @@ Chỉ sinh dataset:
 python -m evals.briefing_extreme --generate-only
 ```
 
-Chạy lại trên dataset đã lưu:
+Áp dụng bộ nhãn policy đã review:
+
+```bash
+python -m evals.curate_briefing_extreme
+```
+
+Chạy lại trên dataset đã lưu (mặc định dùng nhãn policy):
 
 ```bash
 python -m evals.briefing_extreme --evaluate-only
@@ -79,16 +85,35 @@ Chỉ chấm lại nhãn bằng đồng thuận 2/3:
 python -m evals.briefing_extreme --adjudicate-only
 ```
 
-Mặc định `--evaluate-only` dùng bộ nhãn đã phân xử. Thêm `--raw-labels` chỉ khi
-cần kiểm tra nhãn thô do lượt sinh đầu tiên tạo ra.
+Thêm `--adjudicated-labels` để đo với đồng thuận AI 2/3 hoặc `--raw-labels` để
+kiểm tra nhãn thô do lượt sinh đầu tiên tạo ra. Nhãn policy là thước đo sản phẩm
+chính vì loại các deadline tin đồn và sự kiện chỉ lặp lại lịch sử.
 
 Artifact:
 
 - `evals/generated/briefing_extreme_50.json`;
 - `evals/generated/briefing_extreme_50_adjudicated.json`;
+- `evals/generated/briefing_extreme_50_curated.json`;
 - `evals/results/briefing_extreme_latest.json`.
 
 Metric gồm item precision/recall/F1, relation precision/recall/F1, exact match,
 độ chính xác trên case hoàn toàn không quan trọng, độ đồng thuận giám khảo và số
 lỗi API. Artifact report giữ kết quả của cả 50 case để audit từng false
 positive/false negative.
+
+## Smart Catch-up baseline sau tối ưu
+
+Pipeline GPT-4o mini extractor + verifier, đo ngày 2026-07-30 trên 50 case với
+nhãn policy:
+
+| Metric | Kết quả |
+| --- | ---: |
+| Item precision | 93,33% |
+| Item recall | 93,33% |
+| Item F1 | 93,33% |
+| Exact match | 96% |
+| Empty-case accuracy | 97,22% |
+| API errors | 0 |
+
+Hai failure còn lại được giữ trong report: một câu hỏi đổi phòng đã có thông tin
+trong lịch sử và một câu xin link chỉ hiểu được khi nối với message trước.

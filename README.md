@@ -53,6 +53,16 @@ Alias tương thích bot cũ:
 
 Bot cũng tự quét channel nguồn mỗi 2 giờ và gửi kết quả sang channel bản tin.
 
+Mỗi batch chạy hai tầng AI:
+
+```text
+GPT-4o mini extractor → policy gates → GPT-4o mini verifier → PostgreSQL
+```
+
+Verifier đọc lại message gốc để loại tin đồn, quote cũ, câu hỏi tu từ và source
+sai. Có thể tắt lượt kiểm chứng bằng `BRIEFING_VERIFY=false` khi cần giảm chi
+phí, nhưng precision sẽ thấp hơn đáng kể.
+
 ### Tool ưu tiên nội dung nào?
 
 1. Quyết định và thông tin cần hành động.
@@ -376,13 +386,16 @@ docker compose --profile test run --rm --build test
 Trạng thái hiện tại:
 
 ```text
-19/19 tests passed
+24/24 tests passed
 ```
 
 Test bao gồm:
 
 - deadline create/update/cancel;
 - briefing cache;
+- extractor/verifier hai lượt và fallback khi verifier lỗi;
+- chống lặp lại báo mất đồ đã có trong lịch sử;
+- phân biệt khẳng định mất/nhặt với suy đoán và câu hỏi;
 - Smart Catch-up name fairness;
 - lọc item lịch sử sai;
 - Forum starter không có dấu hỏi;
@@ -461,6 +474,7 @@ BOT_TIMEZONE=Asia/Ho_Chi_Minh
 OPENAI_MODEL=gpt-4o-mini
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 OPENAI_EMBEDDING_DIMENSIONS=1536
+BRIEFING_VERIFY=true
 
 SCAN_INTERVAL_HOURS=2
 QA_VECTOR_MIN_SIMILARITY=0.35

@@ -14,6 +14,15 @@ class LLMProvider(Protocol):
         focus_user_id: int | None = None,
     ) -> Briefing: ...
 
+    async def verify_briefing(
+        self,
+        messages: list[MessageRecord],
+        candidate: Briefing,
+        active_deadlines: list[dict],
+        recent_items: list[dict],
+        focus_user_id: int | None = None,
+    ) -> Briefing: ...
+
     async def plan_task(
         self, title: str, estimated_minutes: int, context: str = ""
     ) -> TaskPlan: ...

@@ -86,7 +86,92 @@ class OpenAIProvider:
             },
         )
         self._log_usage("briefing", response)
-        raw = json.loads(response.output_text)
+        return self._parse_briefing(response.output_text)
+
+    async def verify_briefing(
+        self,
+        messages: list[MessageRecord],
+        candidate: Briefing,
+        active_deadlines: list[dict],
+        recent_items: list[dict],
+        focus_user_id: int | None = None,
+    ) -> Briefing:
+        prompt = (
+            self.prompts_dir / "briefing_verification.txt"
+        ).read_text(encoding="utf-8")
+        prompt = prompt.format(
+            current_time=datetime.now(self.timezone).isoformat(),
+            active_deadlines=json.dumps(
+                active_deadlines, ensure_ascii=False, default=str
+            ),
+            recent_items=json.dumps(
+                recent_items, ensure_ascii=False, default=str
+            ),
+            focus_user_id=(
+                str(focus_user_id) if focus_user_id is not None else "không có"
+            ),
+        )
+        payload = {
+            "messages": [
+                {
+                    "id": str(message.message_id),
+                    "author": message.author_name,
+                    "sent_at": message.created_at.astimezone(
+                        self.timezone
+                    ).isoformat(),
+                    "content": message.content[:1200],
+                    "mentions": list(message.mentions),
+                }
+                for message in messages
+            ],
+            "candidate": {
+                "digest": candidate.digest,
+                "items": [
+                    {
+                        **{
+                            key: value
+                            for key, value in item.__dict__.items()
+                            if key != "due_at"
+                        },
+                        "source_id": str(item.source_id),
+                        "due_at": (
+                            item.due_at.isoformat()
+                            if item.due_at
+                            else None
+                        ),
+                        "related_source_ids": [
+                            str(source_id)
+                            for source_id in item.related_source_ids
+                        ],
+                    }
+                    for item in candidate.items
+                ],
+            },
+        }
+        response = await self.client.responses.create(
+            model=self.model,
+            input=[
+                {"role": "developer", "content": prompt},
+                {
+                    "role": "user",
+                    "content": json.dumps(payload, ensure_ascii=False),
+                },
+            ],
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": "discord_copilot_verified_briefing",
+                    "strict": True,
+                    "schema": self._briefing_schema(),
+                }
+            },
+        )
+        self._log_usage("briefing_verification", response)
+        return self._parse_briefing(response.output_text)
+
+    @staticmethod
+    def _parse_briefing(output_text: str) -> Briefing:
+        raw = json.loads(output_text)
         items = []
         for item in raw["items"]:
             due_at = (

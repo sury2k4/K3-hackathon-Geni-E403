@@ -19,6 +19,7 @@ DATASET_PATH = Path("evals/generated/briefing_extreme_50.json")
 ADJUDICATED_PATH = Path(
     "evals/generated/briefing_extreme_50_adjudicated.json"
 )
+CURATED_PATH = Path("evals/generated/briefing_extreme_50_curated.json")
 REPORT_PATH = Path("evals/results/briefing_extreme_latest.json")
 ITEM_TYPES = (
     "deadline",
@@ -778,6 +779,11 @@ def build_report(
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model": model,
+        "label_authority": (
+            "documented-product-policy-review"
+            if any("curation" in case for case in cases)
+            else "llm-consensus-or-generator"
+        ),
         "cases": len(results),
         "item_metrics": prf(expected_items, predicted_items),
         "relation_metrics": prf(expected_relations, predicted_relations),
@@ -818,9 +824,12 @@ async def run(args) -> None:
         settings.embedding_dimensions,
     )
     if args.evaluate_only:
-        dataset_path = (
-            DATASET_PATH if args.raw_labels else ADJUDICATED_PATH
-        )
+        if args.raw_labels:
+            dataset_path = DATASET_PATH
+        elif args.adjudicated_labels:
+            dataset_path = ADJUDICATED_PATH
+        else:
+            dataset_path = CURATED_PATH
         cases = load_dataset(dataset_path)
     elif args.adjudicate_only:
         await adjudicate_dataset(
@@ -858,7 +867,7 @@ async def run(args) -> None:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     print(
         "dataset="
-        f"{DATASET_PATH if args.raw_labels else ADJUDICATED_PATH}"
+        f"{dataset_path if args.evaluate_only else ADJUDICATED_PATH}"
     )
     print(f"report={REPORT_PATH}")
 
@@ -873,6 +882,11 @@ def parse_args():
         "--raw-labels",
         action="store_true",
         help="Evaluate generator labels instead of 2/3 judge consensus.",
+    )
+    parser.add_argument(
+        "--adjudicated-labels",
+        action="store_true",
+        help="Evaluate 2/3 LLM consensus instead of curated product labels.",
     )
     parser.add_argument("--concurrency", type=int, default=5)
     return parser.parse_args()

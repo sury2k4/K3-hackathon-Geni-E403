@@ -13,18 +13,24 @@ log = logging.getLogger(__name__)
 
 class BriefingService:
     BATCH_SIZE = 80
-    CACHE_VERSION = "v4-verified-signals"
+    CACHE_VERSION = "v5-two-pass-verification"
     ACTIONABLE_TERMS = (
         "deadline",
         "hạn",
         "nộp",
         "bài",
+        "đề tài",
+        "môn",
+        "khóa học",
         "lab",
         "lớp",
         "buổi học",
         "phòng học",
         "zoom",
         "recording",
+        "ghi hình",
+        "video",
+        "tài nguyên",
         "link",
         "tài liệu",
         "slide",
@@ -44,10 +50,17 @@ class BriefingService:
         "hủy buổi",
     )
 
-    def __init__(self, provider, repository, deadline_repository):
+    def __init__(
+        self,
+        provider,
+        repository,
+        deadline_repository,
+        verify_enabled: bool = True,
+    ):
         self.provider = provider
         self.repository = repository
         self.deadline_repository = deadline_repository
+        self.verify_enabled = verify_enabled
 
     async def create(
         self,
@@ -112,47 +125,102 @@ class BriefingService:
         cached = self.repository.get_cache(batch_key)
         if cached:
             return self._from_dict(cached, cached=True)
+        active_deadlines = self.deadline_repository.active_for_llm(guild_id)
+        llm_succeeded = True
         try:
-            briefing = await self.provider.analyze_messages(
+            first_pass = await self.provider.analyze_messages(
                 messages,
-                self.deadline_repository.active_for_llm(guild_id),
+                active_deadlines,
                 recent_items,
                 focus_user_id,
             )
         except Exception:
             log.exception("LLM briefing failed; using rule-based fallback")
-            briefing = self._rule_based(messages)
+            llm_succeeded = False
+            first_pass = self._rule_based(messages)
         by_id = {message.message_id: message for message in messages}
         allowed_related_ids = {
             item["source_message_id"] for item in recent_items
         } | set(by_id)
-        current_items = [
+        first_pass_items = [
             item
-            for item in briefing.items
+            for item in first_pass.items
             if item.source_id in by_id
-            and self._is_relevant(item, by_id[item.source_id])
         ]
-        represented_ids = {item.source_id for item in current_items}
-        supplements = self._rule_based(
-            [
-                message
-                for message in messages
-                if message.message_id not in represented_ids
+        supplements = self._rule_based(messages).items
+        candidate_items = self._deduplicate_items(
+            first_pass_items + supplements
+        )
+        candidate = replace(first_pass, items=candidate_items)
+
+        verified = None
+        if (
+            llm_succeeded
+            and self.verify_enabled
+            and hasattr(self.provider, "verify_briefing")
+        ):
+            try:
+                verified = await self.provider.verify_briefing(
+                    messages,
+                    candidate,
+                    active_deadlines,
+                    recent_items,
+                    focus_user_id,
+                )
+            except Exception:
+                log.exception(
+                    "LLM briefing verification failed; "
+                    "using deterministic relevance gates"
+                )
+        chosen = verified or candidate
+        if verified:
+            high_precision_rescues = [
+                item
+                for item in supplements
+                if item.item_type in {
+                    "lost_item",
+                    "question_needs_reply",
+                }
             ]
-        ).items
+            chosen = replace(
+                chosen,
+                items=self._deduplicate_items(
+                    chosen.items + high_precision_rescues
+                ),
+            )
+        current_items = self._deduplicate_items(
+            [
+                item
+                for item in chosen.items
+                if item.source_id in by_id
+                and self._is_relevant(item, by_id[item.source_id])
+                and not self._is_redundant_with_history(
+                    item,
+                    by_id[item.source_id],
+                    recent_items,
+                    active_deadlines,
+                )
+            ],
+            one_per_source=True,
+        )
         briefing = replace(
-            briefing,
+            chosen,
+            digest=chosen.digest if current_items else "",
             items=[
                 replace(
                     item,
-                    related_source_ids=tuple(
-                        source_id
-                        for source_id in item.related_source_ids
-                        if source_id in allowed_related_ids
-                        and source_id != item.source_id
+                    related_source_ids=(
+                        tuple(
+                            source_id
+                            for source_id in item.related_source_ids
+                            if source_id in allowed_related_ids
+                            and source_id != item.source_id
+                        )
+                        if item.item_type in {"lost_item", "deadline"}
+                        else ()
                     ),
                 )
-                for item in current_items + supplements
+                for item in current_items
             ],
         )
         raw = self._to_dict(briefing)
@@ -174,6 +242,85 @@ class BriefingService:
                     now,
                 )
         return briefing
+
+    @staticmethod
+    def _deduplicate_items(
+        items: list[ImportantItem],
+        *,
+        one_per_source: bool = False,
+    ) -> list[ImportantItem]:
+        seen = set()
+        result = []
+        for item in items:
+            key = (
+                item.source_id
+                if one_per_source
+                else (item.source_id, item.item_type)
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            result.append(item)
+        return result
+
+    @classmethod
+    def _is_redundant_with_history(
+        cls,
+        item: ImportantItem,
+        message: MessageRecord,
+        recent_items: list[dict],
+        active_deadlines: list[dict],
+    ) -> bool:
+        if item.item_type == "lost_item":
+            content = message.content.casefold()
+            is_found = cls._is_found_report(content)
+            return not is_found and any(
+                recent.get("item_type") == "lost_item"
+                and (
+                    recent.get("author_name") or ""
+                ).casefold() == message.author_name.casefold()
+                for recent in recent_items
+            )
+        if item.item_type != "deadline" or not item.deadline_key:
+            if (
+                item.item_type == "question_needs_reply"
+                and active_deadlines
+                and any(
+                    term in message.content.casefold()
+                    for term in ("deadline", "hạn nộp", "thời hạn")
+                )
+            ):
+                return True
+            return False
+        matching = next(
+            (
+                deadline
+                for deadline in active_deadlines
+                if deadline.get("deadline_key") == item.deadline_key
+            ),
+            None,
+        )
+        if not matching:
+            return False
+        content = message.content.casefold()
+        if item.action == "cancel":
+            return not any(
+                term in content
+                for term in ("hủy deadline", "huỷ deadline", "hủy hạn")
+            )
+        if item.action == "update":
+            return not any(
+                term in content
+                for term in (
+                    "đổi deadline",
+                    "dời deadline",
+                    "gia hạn",
+                    "cập nhật deadline",
+                    "deadline mới",
+                    "thay đổi thời hạn",
+                )
+            )
+        return True
 
     def related_sources(
         self,
@@ -201,6 +348,21 @@ class BriefingService:
                         item_type="lost_item",
                         priority="high",
                         title="Thông tin mất/nhặt đồ",
+                        summary=message.content[:300],
+                        confidence="low",
+                    )
+                )
+                continue
+            if cls._is_actionable_question(
+                message.content,
+                message.mentions,
+            ):
+                items.append(
+                    ImportantItem(
+                        source_id=message.message_id,
+                        item_type="question_needs_reply",
+                        priority="medium",
+                        title="Câu hỏi cần phản hồi",
                         summary=message.content[:300],
                         confidence="low",
                     )
@@ -236,47 +398,64 @@ class BriefingService:
         if item.item_type == "lost_item":
             return cls._is_lost_or_found_report(content)
         if item.item_type == "room_change":
-            return any(
-                phrase in content
-                for phrase in (
+            return cls._is_asserted_schedule_change(
+                content,
+                (
                     "đổi phòng",
                     "chuyển phòng",
                     "dời phòng",
                     "thay đổi phòng",
-                )
+                ),
             )
         if item.item_type == "session_cancel":
-            return any(
-                phrase in content
-                for phrase in (
+            return cls._is_asserted_schedule_change(
+                content,
+                (
                     "hủy buổi",
                     "huỷ buổi",
                     "nghỉ học",
                     "hoãn buổi",
                     "không học",
-                )
+                ),
             )
         if item.item_type == "question_needs_reply":
             return cls._is_actionable_question(content, message.mentions)
         if item.item_type == "deadline":
             return cls._is_deadline_signal(content)
         if item.item_type == "decision":
-            return len(content) >= 15 and any(
-                term in content
-                for term in (
-                    "chốt",
-                    "quyết định",
-                    "thống nhất",
-                    "bắt buộc",
-                    "cần phải",
-                    "sẽ đổi",
-                    "hủy",
-                    "huỷ",
+            return (
+                len(content) >= 15
+                and not cls._contains_uncertainty(content)
+                and "?" not in content
+                and any(
+                    term in content
+                    for term in (
+                        "chốt",
+                        "quyết định",
+                        "thống nhất",
+                        "bắt buộc",
+                        "cần phải",
+                        "sẽ đổi",
+                    )
                 )
             )
         if item.item_type == "announcement":
-            return len(content) >= 20 and any(
-                term in content for term in cls.ACTIONABLE_TERMS
+            return (
+                len(content) >= 20
+                and any(term in content for term in cls.ACTIONABLE_TERMS)
+                and not cls._contains_uncertainty(content)
+                and not any(
+                    term in content
+                    for term in (
+                        "deadline",
+                        "hạn nộp",
+                        "thời hạn",
+                        "đổi phòng",
+                        "chuyển phòng",
+                        "hủy buổi",
+                        "huỷ buổi",
+                    )
+                )
             )
         if item.item_type == "other":
             return False
@@ -305,25 +484,11 @@ class BriefingService:
         )
         if not any(term in compact for term in deadline_terms):
             return False
-        uncertainty = (
-            "nghe nói",
-            "nghe bảo",
-            "hình như",
-            "tin đồn",
-            "đồn là",
-            "có thể",
-            "không chắc",
-            "chưa rõ",
-            "biết đâu",
-            "phải chi",
-            "ước gì",
-            "mong",
-        )
         authoritative = (
-            "admin",
-            "ta ",
-            "trợ giảng",
-            "giảng viên",
+            "admin xác nhận",
+            "ta xác nhận",
+            "trợ giảng xác nhận",
+            "giảng viên xác nhận",
             "thông báo chính thức",
             "chốt",
             "xác nhận",
@@ -339,9 +504,76 @@ class BriefingService:
                 compact,
             )
         )
-        is_uncertain = any(term in compact for term in uncertainty)
+        is_uncertain = BriefingService._contains_uncertainty(compact)
         is_authoritative = any(term in compact for term in authoritative)
-        return not (asks_for_deadline or (is_uncertain and not is_authoritative))
+        asks_without_authority = (
+            "?" in compact and not is_authoritative
+        )
+        return not (
+            asks_for_deadline
+            or asks_without_authority
+            or (is_uncertain and not is_authoritative)
+        )
+
+    @staticmethod
+    def _contains_uncertainty(content: str) -> bool:
+        compact = content.casefold()
+        return any(
+            term in compact
+            for term in (
+                "nghe nói",
+                "nghe bảo",
+                "có nghe",
+                "hình như",
+                "có vẻ",
+                "tin đồn",
+                "đồn là",
+                "có thể",
+                "không chắc",
+                "không biết",
+                "không rõ",
+                "chưa có",
+                "chưa rõ",
+                "biết đâu",
+                "chắc là",
+                "phải chi",
+                "ước gì",
+                "mong",
+            )
+        )
+
+    @classmethod
+    def _is_asserted_schedule_change(
+        cls,
+        content: str,
+        phrases: tuple[str, ...],
+    ) -> bool:
+        compact = " ".join(content.casefold().split())
+        if not any(phrase in compact for phrase in phrases):
+            return False
+        if any(
+            marker in compact
+            for marker in (
+                "chưa có thông báo chính thức",
+                "không có thông báo chính thức",
+                "không thấy thông báo chính thức",
+                "chưa được xác nhận",
+                "không ai xác nhận",
+            )
+        ):
+            return False
+        if "?" in compact or cls._contains_uncertainty(compact):
+            return any(
+                marker in compact
+                for marker in (
+                    "admin xác nhận",
+                    "ta xác nhận",
+                    "giảng viên xác nhận",
+                    "thông báo chính thức",
+                    "đã chốt",
+                )
+            )
+        return True
 
     @staticmethod
     def _is_shared_resource(
@@ -384,24 +616,49 @@ class BriefingService:
         content: str,
         mentions: tuple[int, ...] = (),
     ) -> bool:
+        content = content.casefold()
         if len(content.strip()) < 20:
             return False
-        looks_like_question = (
-            "?" in content
-            or content.startswith(
-                (
-                    "ai biết",
-                    "cho mình hỏi",
-                    "cho em hỏi",
-                    "làm sao",
-                    "tại sao",
-                    "khi nào",
-                    "ở đâu",
-                    "có ai",
-                )
-            )
+        rhetorical = (
+            "mọi người nghĩ sao",
+            "thấy kỳ lạ không",
+            "công bằng không",
+            "đúng không mọi người",
+            "chẳng lẽ",
+            "không hợp lý",
+            "ai mà biết",
+            "tự hỏi",
+            "hay lại",
+            "không thấy ai nói",
         )
-        return looks_like_question and (
+        if any(term in content for term in rhetorical):
+            return False
+        help_intent = (
+            "ai biết",
+            "có ai biết",
+            "cho mình hỏi",
+            "cho em hỏi",
+            "làm sao",
+            "khi nào",
+            "ở đâu",
+            "xin link",
+            "xin tài liệu",
+            "xin ý tưởng",
+            "giúp mình",
+            "giúp em",
+            "gửi cho mình",
+            "ai tìm được",
+            "có ai giúp",
+            "xin ít ý tưởng",
+            "có ai để ý",
+            "có cần",
+            "phải đem",
+            "phải nộp",
+        )
+        looks_like_question = "?" in content and any(
+            term in content for term in help_intent
+        )
+        return (looks_like_question or bool(mentions)) and (
             bool(mentions)
             or any(term in content for term in cls.ACTIONABLE_TERMS)
         )
@@ -421,6 +678,8 @@ class BriefingService:
                 "rơi mất",
                 "bị mất",
                 "bị rơi",
+                "mới mất",
+                "mất cái",
                 "thất lạc",
                 "bỏ quên",
                 "không thấy nữa",
@@ -431,26 +690,45 @@ class BriefingService:
                 "đi đâu mất",
             )
         ) or compact.startswith(("mất ", "lạc mất "))
-        found = any(
-            phrase in compact for phrase in ("nhặt được", "tìm thấy")
-        )
+        found = BriefingService._is_found_report(compact)
         asks_if_found = (
             re.search(r"\b(có ai|ai).{0,30}(nhặt|tìm thấy)", compact)
             or re.search(
-                r"(nhặt được|tìm thấy).{0,20}\b(không|ko|chưa)\b",
+                r"(nhặt được|tìm thấy).{0,30}"
+                r"\b(không|ko|chưa)\b\s*[?!.]*$",
                 compact,
             )
         )
-        loss_report = explicit_loss and (
-            bool(first_person)
-            or compact.startswith(("mất ", "lạc mất "))
-            or "thông báo" in compact
+        loss_report = (
+            explicit_loss
+            and not BriefingService._contains_uncertainty(compact)
+            and (
+                bool(first_person)
+                or compact.startswith(("mất ", "lạc mất "))
+                or "thông báo" in compact
+            )
         )
         found_report = found and not asks_if_found and (
             bool(first_person)
             or compact.startswith(("nhặt được", "tìm thấy"))
         )
         return bool(loss_report or found_report)
+
+    @staticmethod
+    def _is_found_report(content: str) -> bool:
+        compact = " ".join(content.casefold().split())
+        if any(
+            phrase in compact
+            for phrase in (
+                "không tìm thấy",
+                "chưa tìm thấy",
+                "chẳng tìm thấy",
+            )
+        ):
+            return False
+        return any(
+            phrase in compact for phrase in ("nhặt được", "tìm thấy")
+        )
 
     @staticmethod
     def _is_noise(content: str) -> bool:

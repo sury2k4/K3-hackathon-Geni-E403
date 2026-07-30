@@ -17,3 +17,13 @@ class LocalProvider:
         raise RuntimeError(
             "LLM_PROVIDER=local chưa được triển khai; hiện hãy dùng LLM_PROVIDER=openai"
         )
+
+    async def verify_briefing(
+        self,
+        messages,
+        candidate,
+        active_deadlines,
+        recent_items,
+        focus_user_id=None,
+    ):
+        return candidate

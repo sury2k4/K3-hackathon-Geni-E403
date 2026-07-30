@@ -32,6 +32,7 @@ class Settings:
     default_qa_channel_id: int | None = None
     feature_qa_search: bool = True
     feature_task_planning: bool = True
+    briefing_verify: bool = True
 
     def validate_runtime(self) -> None:
         missing = [
@@ -75,6 +76,10 @@ def load_settings(validate: bool = True) -> Settings:
         in ("1", "true", "yes"),
         feature_task_planning=os.getenv(
             "FEATURE_TASK_PLANNING", "true"
+        ).lower()
+        in ("1", "true", "yes"),
+        briefing_verify=os.getenv(
+            "BRIEFING_VERIFY", "true"
         ).lower()
         in ("1", "true", "yes"),
     )
