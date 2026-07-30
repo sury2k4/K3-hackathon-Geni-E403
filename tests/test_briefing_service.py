@@ -453,3 +453,44 @@ class BriefingServiceTests(unittest.IsolatedAsyncioTestCase):
                 ("hủy buổi",),
             )
         )
+
+    async def test_accepts_third_person_found_report(self):
+        self.assertTrue(
+            BriefingService._is_lost_or_found_report(
+                "Hoàng Quang Minh nhặt được một thẻ học viên màu xanh ở C401."
+            )
+        )
+
+    async def test_history_dedupe_matches_object_not_author_only(self):
+        message = MessageRecord(
+            message_id=1,
+            guild_id=10,
+            channel_id=20,
+            author_id=101,
+            author_name="Hoàng Quang Minh",
+            content="Tôi làm rơi thẻ học viên ở C401.",
+            created_at=datetime.now(timezone.utc),
+            jump_url="https://discord/message/1",
+        )
+        item = ImportantItem(
+            source_id=1,
+            item_type="lost_item",
+            priority="high",
+            title="Mất thẻ",
+            summary=message.content,
+        )
+        self.assertFalse(
+            BriefingService._is_redundant_with_history(
+                item,
+                message,
+                [
+                    {
+                        "item_type": "lost_item",
+                        "author_name": "Hoàng Quang Minh",
+                        "title": "Mất ví",
+                        "summary": "Hoàng Quang Minh mất ví đỏ.",
+                    }
+                ],
+                [],
+            )
+        )

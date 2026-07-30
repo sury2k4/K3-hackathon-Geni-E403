@@ -18,7 +18,9 @@ Nguyên tắc quyết định:
 Mất/nhặt đồ:
 - lost_item chỉ khi chính tác giả khẳng định họ mất/rơi/bỏ quên/không tìm thấy
   đồ; không suy diễn từ lời người khác.
-- found report chỉ khi tác giả khẳng định đã nhặt/tìm thấy đồ.
+- found report chỉ khi message khẳng định một người đã nhặt/tìm thấy đồ; author
+  field là bằng chứng người gửi, kể cả khi nội dung viết "Nguyễn A nhặt được..."
+  thay vì xưng "tôi".
 - "Có ai nhặt được X không?", "của tôi mà", "của t", "điêu", "sao lại pass"
   và suy đoán "chắc A làm rơi" không phải sự kiện mới.
 - Chỉ thêm related_source_ids khi loại đồ, đặc điểm, nơi hoặc thời gian tạo bằng
@@ -30,6 +32,9 @@ Deadline/lịch học:
   quote cũ không phải deadline.
 - Đổi phòng/hủy buổi cũng phải là khẳng định rõ, không phải câu hỏi hay tin đồn.
 - Với deadline không chắc hoặc thiếu mốc thời gian, không output item.
+- Câu "deadline ... được dời từ X sang Y", "hạn chuyển sang Y" là update cùng
+  deadline hiện có, không tạo deadline mới. Giữ lại deadline_key ổn định khi
+  nhận ra cùng assignment/hackathon/exam/event.
 
 Tài nguyên/câu hỏi:
 - Zoom, recording và tài liệu mới chỉ hợp lệ khi message thực sự upload/chia sẻ

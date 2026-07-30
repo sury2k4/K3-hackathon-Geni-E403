@@ -49,6 +49,23 @@ class BriefingService:
         "đổi phòng",
         "hủy buổi",
     )
+    OBJECT_TERMS = (
+        "ví",
+        "thẻ",
+        "balo",
+        "ba lô",
+        "áo",
+        "mũ",
+        "ô",
+        "phiếu",
+        "xe đạp",
+        "headphone",
+        "tai nghe",
+        "điện thoại",
+        "chìa khóa",
+        "laptop",
+        "sách",
+    )
 
     def __init__(
         self,
@@ -143,21 +160,22 @@ class BriefingService:
             item["source_message_id"] for item in recent_items
         } | set(by_id)
         first_pass_items = [
-            item
-            for item in first_pass.items
-            if item.source_id in by_id
+            item for item in first_pass.items if item.source_id in by_id
         ]
-        supplements = self._rule_based(messages).items
+        can_verify = self.verify_enabled and hasattr(
+            self.provider, "verify_briefing"
+        )
+        fallback_items = (
+            self._rule_based(messages).items if not can_verify else []
+        )
         candidate_items = self._deduplicate_items(
-            first_pass_items + supplements
+            first_pass_items + fallback_items
         )
         candidate = replace(first_pass, items=candidate_items)
 
         verified = None
         if (
-            llm_succeeded
-            and self.verify_enabled
-            and hasattr(self.provider, "verify_briefing")
+            can_verify
         ):
             try:
                 verified = await self.provider.verify_briefing(
@@ -173,32 +191,25 @@ class BriefingService:
                     "using deterministic relevance gates"
                 )
         chosen = verified or candidate
-        if verified:
-            high_precision_rescues = [
-                item
-                for item in supplements
-                if item.item_type in {
-                    "lost_item",
-                    "question_needs_reply",
-                }
-            ]
-            chosen = replace(
-                chosen,
-                items=self._deduplicate_items(
-                    chosen.items + high_precision_rescues
-                ),
-            )
+        semantic_result = verified is not None
         current_items = self._deduplicate_items(
             [
                 item
                 for item in chosen.items
                 if item.source_id in by_id
-                and self._is_relevant(item, by_id[item.source_id])
-                and not self._is_redundant_with_history(
-                    item,
-                    by_id[item.source_id],
-                    recent_items,
-                    active_deadlines,
+                and (
+                    self._is_structurally_valid(item, by_id[item.source_id])
+                    if semantic_result
+                    else self._is_relevant(item, by_id[item.source_id])
+                )
+                and (
+                    semantic_result
+                    or not self._is_redundant_with_history(
+                        item,
+                        by_id[item.source_id],
+                        recent_items,
+                        active_deadlines,
+                    )
                 )
             ],
             one_per_source=True,
@@ -244,6 +255,24 @@ class BriefingService:
         return briefing
 
     @staticmethod
+    def _is_structurally_valid(
+        item: ImportantItem,
+        message: MessageRecord,
+    ) -> bool:
+        """Keep semantic decisions from the verifier, validate only shape."""
+        if not item.title.strip() or not item.summary.strip():
+            return False
+        if item.item_type == "deadline":
+            return item.action in {"new", "update", "cancel"} and (
+                item.action == "cancel" or item.due_at is not None
+            )
+        if item.item_type == "question_needs_reply":
+            return len(message.content.strip()) >= 12 and (
+                "?" in message.content or bool(message.mentions)
+            )
+        return len(message.content.strip()) >= 8
+
+    @staticmethod
     def _deduplicate_items(
         items: list[ImportantItem],
         *,
@@ -274,11 +303,28 @@ class BriefingService:
         if item.item_type == "lost_item":
             content = message.content.casefold()
             is_found = cls._is_found_report(content)
-            return not is_found and any(
+            if is_found:
+                return False
+            current_objects = {
+                term for term in cls.OBJECT_TERMS if term in content
+            }
+            if not current_objects:
+                return False
+            return any(
                 recent.get("item_type") == "lost_item"
                 and (
                     recent.get("author_name") or ""
                 ).casefold() == message.author_name.casefold()
+                and current_objects.intersection(
+                    {
+                        term
+                        for term in cls.OBJECT_TERMS
+                        if term in (
+                            f"{recent.get('title', '')} "
+                            f"{recent.get('summary', '')}"
+                        ).casefold()
+                    }
+                )
                 for recent in recent_items
             )
         if item.item_type != "deadline" or not item.deadline_key:
@@ -314,8 +360,13 @@ class BriefingService:
                 for term in (
                     "đổi deadline",
                     "dời deadline",
+                    "deadline được dời",
+                    "được dời",
+                    "dời từ",
+                    "chuyển từ",
                     "gia hạn",
                     "cập nhật deadline",
+                    "cập nhật:",
                     "deadline mới",
                     "thay đổi thời hạn",
                 )
@@ -708,10 +759,7 @@ class BriefingService:
                 or "thông báo" in compact
             )
         )
-        found_report = found and not asks_if_found and (
-            bool(first_person)
-            or compact.startswith(("nhặt được", "tìm thấy"))
-        )
+        found_report = found and not asks_if_found
         return bool(loss_report or found_report)
 
     @staticmethod
