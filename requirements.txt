@@ -1,4 +1,4 @@
-discord.py
-python-dotenv
-openai
-psycopg[binary]
+discord.py>=2.5,<3
+python-dotenv>=1.0,<2
+openai>=2,<3
+psycopg[binary]>=3.2,<4

@@ -1,0 +1,2 @@
+Deadline phải có source_id, key ổn định, category, action, due_at và confidence.
+Không chuyển lời đồn hoặc câu hỏi thành deadline chính thức.

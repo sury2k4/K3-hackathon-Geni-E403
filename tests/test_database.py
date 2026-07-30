@@ -1,34 +1,145 @@
 import os
-from datetime import datetime, timedelta, timezone
 import unittest
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from database import Database
+from app.models import DeadlineChange, MessageRecord
+from app.repositories.deadline_repository import DeadlineRepository
+from app.repositories.database import Database
+from app.repositories.guild_settings_repository import GuildSettingsRepository
+from app.repositories.qa_repository import QaRepository
 
 
-@unittest.skipUnless(os.getenv("TEST_DATABASE_URL"), "Cần TEST_DATABASE_URL trỏ đến PostgreSQL test riêng")
-class DatabaseTests(unittest.TestCase):
-    def setUp(self):
-        self.database = Database(os.environ["TEST_DATABASE_URL"])
+@unittest.skipUnless(
+    os.getenv("TEST_DATABASE_URL"),
+    "Cần TEST_DATABASE_URL trỏ đến PostgreSQL test riêng",
+)
+class DatabaseIntegrationTests(unittest.TestCase):
+    def test_migrations_create_core_tables(self):
+        database = Database(os.environ["TEST_DATABASE_URL"])
+        try:
+            database.migrate()
+            rows = database.connection.execute(
+                """SELECT table_name FROM information_schema.tables
+                   WHERE table_schema='public'"""
+            ).fetchall()
+            tables = {row["table_name"] for row in rows}
+            self.assertTrue(
+                {
+                    "guild_settings",
+                    "message_index",
+                    "deadlines",
+                    "user_deadlines",
+                    "tasks",
+                }.issubset(tables)
+            )
+        finally:
+            database.connection.close()
 
-    def test_deadline_update_requires_new_confirmation(self):
-        key = f"lab-2-test-{uuid4()}"
-        now = datetime(2026, 8, 1, tzinfo=timezone.utc)
-        first, changed = self.database.upsert_deadline(key, "assignment", "Lab 2", datetime(2026, 8, 3, 23, 59, tzinfo=timezone.utc), "new", "https://source/1", now)
-        self.assertTrue(changed)
-        self.database.confirm_deadline(first["id"], now)
+    def test_setup_qa_and_deadline_lifecycle(self):
+        database = Database(os.environ["TEST_DATABASE_URL"])
+        try:
+            database.migrate()
+            now = datetime.now(timezone.utc)
+            unique = uuid4().int % 1_000_000
+            guild_id = 8_000_000 + unique
+            user_id = 9_000_000 + unique
+            forum_id = 7_000_000 + unique
 
-        updated, changed = self.database.upsert_deadline(key, "assignment", "Lab 2", datetime(2026, 8, 4, 5, tzinfo=timezone.utc), "update", "https://source/2", now + timedelta(hours=1))
-        self.assertTrue(changed)
-        self.assertEqual(updated["status"], "pending_confirmation")
-        self.assertEqual(updated["revision"], 2)
+            settings = GuildSettingsRepository(database.connection).upsert(
+                guild_id,
+                source_channel_id=forum_id + 1,
+                destination_channel_id=forum_id + 2,
+                qa_channel_id=forum_id,
+                timezone="Asia/Ho_Chi_Minh",
+                configured_by=user_id,
+                now=now,
+            )
+            self.assertEqual(settings.qa_channel_id, forum_id)
 
-    def test_reminder_only_after_confirmation(self):
-        key = f"exam-1-test-{uuid4()}"
-        now = datetime(2026, 8, 1, 12, tzinfo=timezone.utc)
-        deadline, _ = self.database.upsert_deadline(key, "exam", "Exam", now + timedelta(hours=1), "new", "https://source", now)
-        self.assertEqual(self.database.due_reminders(now, {"1h": 3600}), [])
+            qa = QaRepository(database.connection)
+            qa.index(
+                MessageRecord(
+                    message_id=6_000_000 + unique,
+                    guild_id=guild_id,
+                    channel_id=forum_id,
+                    author_id=user_id,
+                    author_name="Minh",
+                    content="Cho mình hỏi nộp bài Lab 2 ở đâu?",
+                    created_at=now,
+                    jump_url="https://discord/question",
+                ),
+                "cho mình hỏi nộp bài lab 2 ở đâu?",
+                True,
+            )
+            matches = qa.search(
+                guild_id,
+                forum_id,
+                "nộp bài lab 2 ở đâu?",
+                threshold=0.1,
+            )
+            self.assertEqual(matches[0].jump_url, "https://discord/question")
 
-        self.database.confirm_deadline(deadline["id"], now)
-        reminders = self.database.due_reminders(now, {"1h": 3600})
-        self.assertEqual([(row["id"], kind) for row, kind in reminders], [(deadline["id"], "1h")])
+            deadlines = DeadlineRepository(database.connection)
+            key = f"lab-2-{unique}"
+            created, changed = deadlines.apply_change(
+                guild_id,
+                DeadlineChange(
+                    deadline_key=key,
+                    category="assignment",
+                    title="Lab 2",
+                    action="new",
+                    due_at=now + timedelta(days=2),
+                    source_url="https://discord/deadline",
+                    confidence="high",
+                ),
+                now,
+            )
+            self.assertTrue(changed)
+            deadlines.confirm_for_user(user_id, created["id"], now)
+            task_rows = database.connection.execute(
+                """SELECT * FROM tasks
+                   WHERE user_id=%s AND deadline_id=%s AND status='todo'""",
+                (user_id, created["id"]),
+            ).fetchall()
+            self.assertEqual(len(task_rows), 1)
+
+            updated, changed = deadlines.apply_change(
+                guild_id,
+                DeadlineChange(
+                    deadline_key=key,
+                    category="assignment",
+                    title="Lab 2",
+                    action="update",
+                    due_at=now + timedelta(days=3),
+                    source_url="https://discord/update",
+                    confidence="high",
+                ),
+                now + timedelta(hours=1),
+            )
+            self.assertTrue(changed)
+            self.assertEqual(
+                deadlines.user_active(user_id, guild_id)[0]["user_status"],
+                "needs_reconfirmation",
+            )
+            task_due = database.connection.execute(
+                """SELECT due_at FROM tasks
+                   WHERE user_id=%s AND deadline_id=%s AND status='todo'""",
+                (user_id, updated["id"]),
+            ).fetchone()["due_at"]
+            self.assertEqual(task_due, updated["due_at"])
+            deadlines.confirm_for_user(
+                user_id, updated["id"], now + timedelta(hours=1)
+            )
+            self.assertEqual(
+                deadlines.user_active(user_id, guild_id)[0]["user_status"],
+                "confirmed",
+            )
+            task_count = database.connection.execute(
+                """SELECT COUNT(*) AS count FROM tasks
+                   WHERE user_id=%s AND deadline_id=%s AND status='todo'""",
+                (user_id, updated["id"]),
+            ).fetchone()["count"]
+            self.assertEqual(task_count, 1)
+        finally:
+            database.connection.close()
