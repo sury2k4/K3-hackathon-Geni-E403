@@ -1,0 +1,4 @@
+.env
+daily_briefing_state.json
+__pycache__/
+*.py[cod]
