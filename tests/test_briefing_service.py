@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from app.models import Briefing, ImportantItem, MessageRecord
@@ -334,6 +335,49 @@ class BriefingServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             BriefingService._is_lost_or_found_report(
                 "Mình để áo ở thư viện mà giờ không thấy nữa.",
+            )
+        )
+
+    async def test_semantic_gate_rejects_verified_banter_and_invalid_confirmation(
+        self,
+    ):
+        message = MessageRecord(
+            message_id=1,
+            guild_id=10,
+            channel_id=20,
+            author_id=30,
+            author_name="Linh",
+            content="Sao lại pass vậy?",
+            created_at=datetime.now(timezone.utc),
+            jump_url="https://discord/message/1",
+        )
+        banter = ImportantItem(
+            source_id=1,
+            item_type="question_needs_reply",
+            priority="medium",
+            title="Câu hỏi",
+            summary=message.content,
+        )
+        self.assertFalse(
+            BriefingService._is_semantically_relevant(banter, message, [])
+        )
+        confirmation = ImportantItem(
+            source_id=1,
+            item_type="deadline_confirmation",
+            priority="medium",
+            title="Xác nhận deadline",
+            summary="TA xác nhận deadline.",
+            deadline_key="lab-2",
+        )
+        confirmation_message = replace(
+            message,
+            content="TA xác nhận deadline lab 2.",
+        )
+        self.assertFalse(
+            BriefingService._is_semantically_relevant(
+                confirmation,
+                confirmation_message,
+                [],
             )
         )
 

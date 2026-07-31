@@ -80,8 +80,8 @@ class BriefingCog(commands.Cog):
             return
         by_id = {record.message_id: record for record in records}
         lines = [
-            "📰 **Smart Catch-up**",
-            self._neutral_digest(briefing.digest),
+            f"📰 **Smart Catch-up** · {len(briefing.items)} thông tin",
+            self._neutral_digest(briefing.digest) or "Các cập nhật đáng chú ý:",
         ]
         for item in briefing.items[:12]:
             source = by_id.get(item.source_id)
@@ -94,7 +94,8 @@ class BriefingCog(commands.Cog):
                         show_priority=True,
                     )
                 )
-        await destination.send("\n".join(lines)[:1900])
+        for chunk in self._chunk_lines(lines):
+            await destination.send(chunk)
         for item in briefing.items:
             source = by_id.get(item.source_id)
             if (
@@ -206,7 +207,8 @@ class BriefingCog(commands.Cog):
     async def scan_now(self, interaction: discord.Interaction):
         if not await require_guild(interaction):
             return
-        await interaction.response.defer(ephemeral=True)
+        if not await self._defer_interaction(interaction):
+            return
         await self.run_guild_scan(interaction.guild.id)
         await interaction.followup.send("Đã quét xong.", ephemeral=True)
 
@@ -231,13 +233,17 @@ class BriefingCog(commands.Cog):
     ):
         if not await require_guild(interaction):
             return
+        # A Discord interaction expires after roughly three seconds. Defer
+        # before any synchronous DB lookup so a slow database cannot consume
+        # the acknowledgement window.
+        if not await self._defer_interaction(interaction):
+            return
         configured = self.bot.deps.setup_service.get(interaction.guild.id)
         if not configured and source is None:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 "Server chưa được `/setup`.", ephemeral=True
             )
             return
-        await interaction.response.defer(ephemeral=True)
         target = source or await self.resolve_text_channel(
             configured.source_channel_id
         )
@@ -255,14 +261,14 @@ class BriefingCog(commands.Cog):
         )
         if not briefing.items:
             await interaction.followup.send(
-                "Không có thông tin quan trọng trong khoảng đã chọn.",
+                f"Không có thông tin quan trọng trong {hours} giờ vừa chọn.",
                 ephemeral=True,
             )
             return
         by_id = {record.message_id: record for record in records}
         lines = [
-            f"📰 **Catch-up {hours} giờ**",
-            self._neutral_digest(briefing.digest),
+            f"📰 **Catch-up · {hours} giờ** · {len(briefing.items)} thông tin",
+            self._neutral_digest(briefing.digest) or "Các cập nhật đáng chú ý:",
         ]
         for item in briefing.items[:10]:
             source_record = by_id.get(item.source_id)
@@ -275,9 +281,22 @@ class BriefingCog(commands.Cog):
                         show_priority=False,
                     )
                 )
-        await interaction.followup.send(
-            "\n".join(lines)[:1900], ephemeral=True
-        )
+        chunks = self._chunk_lines(lines)
+        await interaction.followup.send(chunks[0], ephemeral=True)
+        for chunk in chunks[1:]:
+            await interaction.followup.send(chunk, ephemeral=True)
+
+    async def _defer_interaction(self, interaction: discord.Interaction) -> bool:
+        try:
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            return True
+        except discord.NotFound:
+            log.warning(
+                "Discord interaction expired before defer command=%s guild=%s",
+                getattr(interaction.command, "name", "unknown"),
+                getattr(interaction.guild, "id", None),
+            )
+            return False
 
     @staticmethod
     def _neutral_digest(digest: str) -> str:
@@ -299,9 +318,11 @@ class BriefingCog(commands.Cog):
             if show_priority
             else item.title
         )
+        icon = self._item_icon(item.item_type)
         lines = [
-            f"• **{label}** — {summary}\n"
-            f"  Nguồn: {source.author_name} · {source.jump_url}"
+            f"{icon} **{label}**\n"
+            f"  {summary}\n"
+            f"  Nguồn: {source.author_name} · [Mở nguồn]({source.jump_url})"
         ]
         for related in self.bot.deps.briefing_service.related_sources(
             guild_id,
@@ -309,9 +330,42 @@ class BriefingCog(commands.Cog):
         ):
             related_name = related["author_name"] or "không rõ người"
             lines.append(
-                f"  ↳ Liên quan: {related_name} · {related['source_url']}"
+                f"  ↳ Liên quan: {related_name} · "
+                f"[Mở đối chiếu]({related['source_url']})"
             )
         return lines
+
+    @staticmethod
+    def _item_icon(item_type: str) -> str:
+        return {
+            "deadline": "⏰",
+            "deadline_confirmation": "✅",
+            "lost_item": "🔎",
+            "room_change": "🏫",
+            "session_cancel": "🚫",
+            "question_needs_reply": "💬",
+            "zoom_recording": "🎥",
+            "new_material": "📚",
+            "decision": "📌",
+            "announcement": "📣",
+        }.get(item_type, "•")
+
+    @staticmethod
+    def _chunk_lines(lines: list[str], limit: int = 1850) -> list[str]:
+        chunks = []
+        current = []
+        length = 0
+        for line in lines:
+            extra = len(line) + (1 if current else 0)
+            if current and length + extra > limit:
+                chunks.append("\n".join(current))
+                current = []
+                length = 0
+            current.append(line)
+            length += len(line) + (1 if length else 0)
+        if current:
+            chunks.append("\n".join(current))
+        return chunks or [""]
 
     @staticmethod
     def _named_summary(summary: str, author_name: str) -> str:

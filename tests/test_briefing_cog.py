@@ -48,3 +48,24 @@ class BriefingFormattingTests(unittest.TestCase):
         self.assertIn("Nguồn: Rectangle", rendered)
         self.assertIn("Liên quan: Nguyễn Tiến Dũng", rendered)
         self.assertNotIn("Bạn đã", rendered)
+
+    def test_item_format_uses_scannable_links_and_chunks(self):
+        item = ImportantItem(
+            source_id=1,
+            item_type="deadline",
+            priority="high",
+            title="Deadline Lab",
+            summary="TA xác nhận hạn nộp.",
+        )
+        source = SimpleNamespace(
+            author_name="TA",
+            jump_url="https://discord/source",
+        )
+        rendered = "\n".join(
+            self.cog._format_item(10, item, source, show_priority=False)
+        )
+        self.assertIn("⏰", rendered)
+        self.assertIn("[Mở nguồn]", rendered)
+        chunks = self.cog._chunk_lines(["x" * 1000, "y" * 1000])
+        self.assertEqual(len(chunks), 2)
+        self.assertTrue(all(len(chunk) <= 1850 for chunk in chunks))

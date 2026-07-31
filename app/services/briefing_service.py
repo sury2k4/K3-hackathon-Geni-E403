@@ -157,7 +157,7 @@ class BriefingService:
             first_pass = self._rule_based(messages)
         by_id = {message.message_id: message for message in messages}
         allowed_related_ids = {
-            item["source_message_id"] for item in recent_items
+            int(item["source_message_id"]) for item in recent_items
         } | set(by_id)
         first_pass_items = [
             item for item in first_pass.items if item.source_id in by_id
@@ -226,7 +226,11 @@ class BriefingService:
                 for item in chosen.items
                 if item.source_id in by_id
                 and (
-                    self._is_structurally_valid(item, by_id[item.source_id])
+                    self._is_semantically_relevant(
+                        item,
+                        by_id[item.source_id],
+                        active_deadlines,
+                    )
                     if semantic_result
                     else self._is_relevant(item, by_id[item.source_id])
                 )
@@ -248,15 +252,11 @@ class BriefingService:
             items=[
                 replace(
                     item,
-                    related_source_ids=(
-                        tuple(
-                            source_id
-                            for source_id in item.related_source_ids
-                            if source_id in allowed_related_ids
-                            and source_id != item.source_id
-                        )
-                        if item.item_type in {"lost_item", "deadline"}
-                        else ()
+                    related_source_ids=self._related_source_ids(
+                        item,
+                        by_id[item.source_id],
+                        recent_items,
+                        allowed_related_ids,
                     ),
                 )
                 for item in current_items
@@ -312,6 +312,135 @@ class BriefingService:
                 "?" in message.content or bool(message.mentions)
             )
         return len(message.content.strip()) >= 8
+
+    @classmethod
+    def _is_semantically_relevant(
+        cls,
+        item: ImportantItem,
+        message: MessageRecord,
+        active_deadlines: list[dict],
+    ) -> bool:
+        """Apply deterministic safety gates after the model verifier.
+
+        The verifier is allowed to understand language that the lexical rules
+        cannot, but it must not bypass hard product policy (rumours, banter,
+        unsupported resources, and invalid deadline confirmations).
+        """
+        if not cls._is_structurally_valid(item, message):
+            return False
+        if item.item_type == "deadline_confirmation":
+            return bool(
+                item.deadline_key
+                and any(
+                    deadline.get("deadline_key") == item.deadline_key
+                    for deadline in active_deadlines
+                )
+                and "xác nhận" in message.content.casefold()
+            )
+        return cls._is_relevant(item, message)
+
+    @classmethod
+    def _related_source_ids(
+        cls,
+        item: ImportantItem,
+        message: MessageRecord,
+        recent_items: list[dict],
+        allowed_related_ids: set[int],
+    ) -> tuple[int, ...]:
+        if item.item_type not in {"lost_item", "deadline"}:
+            return ()
+        recent_by_id = {
+            int(recent["source_message_id"]): recent
+            for recent in recent_items
+        }
+        related = {
+            int(source_id)
+            for source_id in item.related_source_ids
+            if int(source_id) in allowed_related_ids
+            and int(source_id) != item.source_id
+            and (
+                int(source_id) not in recent_by_id
+                or cls._relation_matches_recent(
+                    message,
+                    recent_by_id[int(source_id)],
+                )
+            )
+        }
+        if item.item_type == "lost_item":
+            current = message.content.casefold()
+            current_objects = cls._matching_objects(current)
+            current_locations = cls._location_tokens(current)
+            for recent in recent_items:
+                if recent.get("item_type") != "lost_item":
+                    continue
+                recent_id = int(recent["source_message_id"])
+                recent_text = (
+                    f"{recent.get('title', '')} {recent.get('summary', '')}"
+                ).casefold()
+                recent_objects = cls._matching_objects(recent_text)
+                # Object + one concrete shared detail is enough to surface a
+                # possible match, while object-only chatter remains unlinked.
+                if current_objects.intersection(recent_objects) and current_locations.intersection(
+                    cls._location_tokens(recent_text)
+                ):
+                    related.add(recent_id)
+        return tuple(sorted(related))
+
+    @classmethod
+    def _relation_matches_recent(
+        cls,
+        message: MessageRecord,
+        recent: dict,
+    ) -> bool:
+        current = message.content.casefold()
+        historical = (
+            f"{recent.get('title', '')} {recent.get('summary', '')}"
+        ).casefold()
+        return bool(
+            cls._matching_objects(current).intersection(
+                cls._matching_objects(historical)
+            )
+            and cls._location_tokens(current).intersection(
+                cls._location_tokens(historical)
+            )
+        )
+
+    @staticmethod
+    def _detail_tokens(content: str) -> set[str]:
+        tokens = set(
+            re.findall(
+                r"[a-zà-ỹ]{3,}|[a-zà-ỹ]?\d{1,4}",
+                content.casefold(),
+            )
+        )
+        stopwords = {
+            "mình", "tôi", "của", "được", "một", "chiếc", "người",
+            "thông", "tin", "làm", "rơi", "nhặt", "tìm", "thấy",
+            "gần", "trong", "với", "cho", "đã", "bị", "này", "kia",
+            "phòng", "sảnh", "tầng", "căng", "tin", "bãi", "phía",
+            "thư", "viện", "lab", "khu", "vực", "tại", "ở", "nơi",
+        }
+        return tokens - stopwords
+
+    @staticmethod
+    def _location_tokens(content: str) -> set[str]:
+        """Extract concrete location text, excluding object attributes."""
+        matches = re.findall(
+            r"(?:\bở\b|\btại\b|\bgần\b|\bkhu vực)\s+([^,.;!?]+)",
+            content.casefold(),
+        )
+        return set().union(*(BriefingService._detail_tokens(match) for match in matches))
+
+    @staticmethod
+    def _matching_objects(content: str) -> set[str]:
+        return {
+            term
+            for term in BriefingService.OBJECT_TERMS
+            if re.search(
+                rf"(?<!\w){re.escape(term.casefold())}(?!\w)",
+                content.casefold(),
+            )
+        }
 
     @staticmethod
     def _deduplicate_items(

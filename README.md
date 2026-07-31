@@ -442,6 +442,19 @@ python -m evals.qa_retrieval
 Runner và phương pháp đo nằm trong [`evals/`](evals/README.md). Đây là live eval
 có gọi OpenAI và phát sinh chi phí.
 
+### Relation benchmark — 50 ca khó
+
+Chạy bộ kiểm tra riêng cho quan hệ giữa tin hiện tại và nguồn lịch sử:
+
+```bash
+python -m evals.relation_50
+```
+
+Bộ này gồm 30 quan hệ đúng và 20 hard-negative (cùng đồ nhưng khác địa điểm,
+cùng địa điểm nhưng khác đồ, hoặc nguồn gây nhiễu). Runner đo precision, recall,
+F1 và exact relation match. Kết quả live gần nhất: precision **100%**, recall
+**80%**, F1 **88,89%**, exact match **88%**.
+
 ---
 
 ## Quick start

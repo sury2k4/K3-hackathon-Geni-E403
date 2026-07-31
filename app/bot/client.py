@@ -58,10 +58,18 @@ class CopilotBot(commands.Bot):
             if isinstance(error, discord.app_commands.CommandOnCooldown)
             else "Lệnh gặp lỗi; bot đã ghi log để kiểm tra."
         )
-        if interaction.response.is_done():
-            await interaction.followup.send(message, ephemeral=True)
-        else:
-            await interaction.response.send_message(message, ephemeral=True)
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(message, ephemeral=True)
+            else:
+                await interaction.response.send_message(message, ephemeral=True)
+        except (discord.NotFound, discord.HTTPException):
+            # The interaction may have expired or already been acknowledged;
+            # logging the original failure is more useful than raising a
+            # second Discord error from the error handler.
+            logging.getLogger(__name__).warning(
+                "Could not send app-command error response; interaction expired"
+            )
 
     async def on_error(self, event_method, *args, **kwargs):
         import logging

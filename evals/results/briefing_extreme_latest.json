@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-07-30T10:29:27.764203+00:00",
+  "generated_at": "2026-07-31T02:28:21.004103+00:00",
   "model": "gpt-4o-mini",
   "label_authority": "documented-product-policy-review",
   "cases": 50,
   "item_metrics": {
-    "precision": 0.9333333333333333,
-    "recall": 0.9333333333333333,
-    "f1": 0.9333333333333333
+    "precision": 0.6875,
+    "recall": 0.7333333333333333,
+    "f1": 0.7096774193548386
   },
   "relation_metrics": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
-  "exact_match": 0.96,
-  "empty_case_accuracy": 0.9722222222222222,
+  "exact_match": 0.86,
+  "empty_case_accuracy": 0.9166666666666666,
   "api_errors": 0,
-  "failure_count": 2,
+  "failure_count": 7,
   "adjudication": {
     "judge_count": 3,
     "cases_adjudicated": 50,
@@ -25,13 +25,79 @@
   },
   "failure_samples": [
     {
-      "case_id": "case_21",
-      "difficulty_reason": "Chứa tranh luận về quyết định đổi phòng nhưng không nhắc rõ địa điểm mới.",
+      "case_id": "case_02",
+      "difficulty_reason": "Nhiều ý kiến khác nhau về việc ai đã nhặt đồ và sự không đồng nhất trong suy nghĩ của mọi người.",
       "expected": [],
       "predicted": [
         [
-          2100001,
-          "question_needs_reply"
+          200001,
+          "lost_item"
+        ]
+      ],
+      "expected_relations": [],
+      "predicted_relations": [
+        [
+          200001,
+          250001
+        ]
+      ],
+      "error": null
+    },
+    {
+      "case_id": "case_04",
+      "difficulty_reason": "Sự giải thích và phủ định về việc một trong các người tham gia nói sai thông tin về đồ đạc.",
+      "expected": [],
+      "predicted": [
+        [
+          400001,
+          "lost_item"
+        ]
+      ],
+      "expected_relations": [],
+      "predicted_relations": [
+        [
+          400001,
+          450001
+        ]
+      ],
+      "error": null
+    },
+    {
+      "case_id": "case_05",
+      "difficulty_reason": "Sự hiểu lầm giữa các thành viên về việc ai đã nhặt đồ và sự phủ định thông tin.",
+      "expected": [],
+      "predicted": [
+        [
+          500001,
+          "lost_item"
+        ]
+      ],
+      "expected_relations": [],
+      "predicted_relations": [
+        [
+          500001,
+          550001
+        ]
+      ],
+      "error": null
+    },
+    {
+      "case_id": "case_07",
+      "difficulty_reason": "Kịch bản có nhiều thông tin tiêu cực và mâu thuẫn nhưng không đưa ra bất kỳ sự kiện mới nào.",
+      "expected": [
+        [
+          700001,
+          "lost_item"
+        ]
+      ],
+      "predicted": [
+        [
+          700001,
+          "lost_item"
+        ],
+        [
+          700004,
+          "lost_item"
         ]
       ],
       "expected_relations": [],
@@ -44,6 +110,43 @@
       "expected": [
         [
           3400006,
+          "question_needs_reply"
+        ]
+      ],
+      "predicted": [
+        [
+          3400004,
+          "lost_item"
+        ]
+      ],
+      "expected_relations": [],
+      "predicted_relations": [],
+      "error": null
+    },
+    {
+      "case_id": "case_35",
+      "difficulty_reason": "Sự nhầm lẫn giữa nhiều thông báo và quảng cáo, gây trở ngại cho việc theo dõi.",
+      "expected": [
+        [
+          3500001,
+          "question_needs_reply"
+        ]
+      ],
+      "predicted": [],
+      "expected_relations": [],
+      "predicted_relations": [],
+      "error": null
+    },
+    {
+      "case_id": "case_41",
+      "difficulty_reason": "Người tham gia có vẻ không tập trung do cuộc trò chuyện lan man về sở thích cá nhân, gây khó khăn cho việc xác định câu hỏi chính.",
+      "expected": [
+        [
+          4100001,
+          "question_needs_reply"
+        ],
+        [
+          4100005,
           "question_needs_reply"
         ]
       ],
@@ -67,9 +170,19 @@
       "case_id": "case_02",
       "difficulty_reason": "Nhiều ý kiến khác nhau về việc ai đã nhặt đồ và sự không đồng nhất trong suy nghĩ của mọi người.",
       "expected": [],
-      "predicted": [],
+      "predicted": [
+        [
+          200001,
+          "lost_item"
+        ]
+      ],
       "expected_relations": [],
-      "predicted_relations": [],
+      "predicted_relations": [
+        [
+          200001,
+          250001
+        ]
+      ],
       "error": null
     },
     {
@@ -85,18 +198,38 @@
       "case_id": "case_04",
       "difficulty_reason": "Sự giải thích và phủ định về việc một trong các người tham gia nói sai thông tin về đồ đạc.",
       "expected": [],
-      "predicted": [],
+      "predicted": [
+        [
+          400001,
+          "lost_item"
+        ]
+      ],
       "expected_relations": [],
-      "predicted_relations": [],
+      "predicted_relations": [
+        [
+          400001,
+          450001
+        ]
+      ],
       "error": null
     },
     {
       "case_id": "case_05",
       "difficulty_reason": "Sự hiểu lầm giữa các thành viên về việc ai đã nhặt đồ và sự phủ định thông tin.",
       "expected": [],
-      "predicted": [],
+      "predicted": [
+        [
+          500001,
+          "lost_item"
+        ]
+      ],
       "expected_relations": [],
-      "predicted_relations": [],
+      "predicted_relations": [
+        [
+          500001,
+          550001
+        ]
+      ],
       "error": null
     },
     {
@@ -130,6 +263,10 @@
       "predicted": [
         [
           700001,
+          "lost_item"
+        ],
+        [
+          700004,
           "lost_item"
         ]
       ],
@@ -288,12 +425,7 @@
       "case_id": "case_21",
       "difficulty_reason": "Chứa tranh luận về quyết định đổi phòng nhưng không nhắc rõ địa điểm mới.",
       "expected": [],
-      "predicted": [
-        [
-          2100001,
-          "question_needs_reply"
-        ]
-      ],
+      "predicted": [],
       "expected_relations": [],
       "predicted_relations": [],
       "error": null
@@ -435,7 +567,12 @@
           "question_needs_reply"
         ]
       ],
-      "predicted": [],
+      "predicted": [
+        [
+          3400004,
+          "lost_item"
+        ]
+      ],
       "expected_relations": [],
       "predicted_relations": [],
       "error": null
@@ -449,12 +586,7 @@
           "question_needs_reply"
         ]
       ],
-      "predicted": [
-        [
-          3500001,
-          "question_needs_reply"
-        ]
-      ],
+      "predicted": [],
       "expected_relations": [],
       "predicted_relations": [],
       "error": null
@@ -517,16 +649,7 @@
           "question_needs_reply"
         ]
       ],
-      "predicted": [
-        [
-          4100001,
-          "question_needs_reply"
-        ],
-        [
-          4100005,
-          "question_needs_reply"
-        ]
-      ],
+      "predicted": [],
       "expected_relations": [],
       "predicted_relations": [],
       "error": null
